@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f4c3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="توكتوك">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>توكتوك كفر صقر</title>
 <style>
 :root{--bg:#f7f3e8;--card:#fffdf6;--tx:#1b2620;--mut:#66705f;--pri:#0f4c3a;--acc:#f2b705;--bd:#e3dcc6;--bad:#b3261e}
@@ -32,8 +38,8 @@ a{color:var(--pri);font-weight:700}
 </head>
 <body>
 <header><h1>🛺 توكتوك كفر صقر</h1><button class="l" id="out" onclick="auth.signOut()" hidden>خروج</button></header>
+<button class="b y" id="inst" hidden>📲 ثبّت التطبيق على موبايلك</button>
 <main id="app"><p class="n">جارى التحميل…</p></main>
-<div id="rc"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -68,28 +74,26 @@ auth.onAuthStateChanged(function(u){
 });
 
 function loginScreen(){
-  show('<div class="card"><h2>تسجيل الدخول</h2><input id="ph" type="tel" inputmode="numeric" placeholder="رقم الموبايل مثل 01012345678"><button class="b" id="sb" onclick="sendCode()">ابعت كود التأكيد</button><p class="err" id="err"></p><p class="n">هيوصلك كود فى رسالة SMS.</p></div>');
+  show('<div class="card"><h2>تسجيل الدخول</h2><input id="em" type="email" inputmode="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر (6 حروف أو أكتر)"><button class="b" onclick="login()">دخول</button><button class="b y" onclick="signup()">إنشاء حساب جديد</button><p class="err" id="err"></p><p class="n">لو أول مرة، دوس إنشاء حساب جديد.</p></div>');
 }
-function sendCode(){
-  var n=v("ph").replace(/\D/g,"");
-  if(!/^01\d{9}$/.test(n))return err("اكتب رقم موبايل مصرى صحيح من 11 رقم");
-  err("");$("sb").disabled=true;
-  if(!rv)rv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"});
-  auth.signInWithPhoneNumber("+20"+n.slice(1),rv).then(function(r){
-    conf=r;
-    show('<div class="card"><h2>اكتب الكود</h2><input id="cd" type="tel" inputmode="numeric" placeholder="الكود المكوّن من 6 أرقام"><button class="b" onclick="verify()">دخول</button><p class="err" id="err"></p></div>');
-  }).catch(function(e){
-    try{rv.clear()}catch(x){} rv=null; $("sb").disabled=false;
-    err("تعذر إرسال الكود ("+(e.code||"خطأ")+"). جرّب تانى بعد شوية.");
-  });
+function aerr(e){
+  var m={"auth/invalid-email":"الإيميل مش مكتوب صح","auth/weak-password":"كلمة السر لازم 6 حروف أو أكتر","auth/email-already-in-use":"الإيميل ده مسجّل قبل كده، دوس دخول","auth/invalid-credential":"الإيميل أو كلمة السر غلط","auth/wrong-password":"الإيميل أو كلمة السر غلط","auth/user-not-found":"مفيش حساب بالإيميل ده، دوس إنشاء حساب جديد","auth/too-many-requests":"محاولات كتير، جرّب بعد شوية","auth/operation-not-allowed":"تسجيل الإيميل مش مفعّل فى Firebase"};
+  err(m[e.code]||"تعذر تنفيذ العملية ("+(e.code||"خطأ")+")");
 }
-function verify(){
-  conf.confirm(v("cd")).catch(function(){err("الكود غلط، جرّب تانى")});
+function login(){
+  var e=v("em"),p=$("pw").value;
+  if(!e||!p)return err("اكتب الإيميل وكلمة السر");
+  auth.signInWithEmailAndPassword(e,p).catch(aerr);
+}
+function signup(){
+  var e=v("em"),p=$("pw").value;
+  if(!e||!p)return err("اكتب الإيميل وكلمة السر");
+  auth.createUserWithEmailAndPassword(e,p).catch(aerr);
 }
 
 function regScreen(u){
   show('<div class="card"><h2>بيانات التسجيل</h2><div class="two"><button class="b" id="r1" onclick="setRole(\'rider\')">راكب</button><button class="b off" id="r2" onclick="setRole(\'driver\')">سواق</button></div>'
-  +'<input id="nm" placeholder="الاسم بالكامل"><input id="nid" type="tel" inputmode="numeric" maxlength="14" placeholder="رقم البطاقة (14 رقم)">'
+  +'<input id="nm" placeholder="الاسم بالكامل"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)"><input id="nid" type="tel" inputmode="numeric" maxlength="14" placeholder="رقم البطاقة (14 رقم)">'
   +'<p class="n" id="hint">الراكب بيتفعّل على طول.</p><button class="b y" onclick="register()">تسجيل</button><p class="err" id="err"></p></div>');
   role0="rider";
 }
@@ -98,11 +102,12 @@ function setRole(r){
   $("hint").textContent=r==="driver"?"السواق بيتراجع من الإدارة قبل ما يبدأ يستقبل رحلات.":"الراكب بيتفعّل على طول.";
 }
 function register(){
-  var nm=v("nm"),nid=v("nid");
+  var nm=v("nm"),nid=v("nid"),ph=v("ph");
   if(nm.length<3)return err("اكتب الاسم بالكامل");
+  if(!/^01\d{9}$/.test(ph))return err("اكتب رقم موبايل مصرى من 11 رقم");
   if(!/^\d{14}$/.test(nid))return err("رقم البطاقة لازم 14 رقم");
   var u=auth.currentUser;
-  db.collection("users").doc(u.uid).set({name:nm,nid:nid,phone:u.phoneNumber,role:role0,status:role0==="driver"?"pending":"active",createdAt:ts()})
+  db.collection("users").doc(u.uid).set({name:nm,nid:nid,phone:ph,role:role0,status:role0==="driver"?"pending":"active",createdAt:ts()})
   .then(function(){location.reload()}).catch(function(){err("تعذر الحفظ، حاول تانى")});
 }
 
@@ -161,6 +166,15 @@ function adminScreen(){
   }));
 }
 function setUser(id,s){db.collection("users").doc(id).update({status:s})}
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+(function(){
+  var dp=null, b=document.getElementById("inst");
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;b.hidden=false});
+  b.addEventListener("click",function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;b.hidden=true})});
+  window.addEventListener("appinstalled",function(){b.hidden=true});
+})();
 </script>
 </body>
 </html>
