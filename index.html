@@ -34,11 +34,13 @@ button{font:inherit;cursor:pointer}
 a{color:var(--pri);font-weight:700}
 .two{display:flex;gap:8px}.two .b{margin-top:0}
 .off{opacity:.55}
+.pw{position:relative}.pw input{padding-left:48px}.eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;padding:6px 10px;line-height:1}
 </style>
 </head>
 <body>
 <header><h1>🛺 توكتوك كفر صقر</h1><button class="l" id="out" onclick="auth.signOut()" hidden>خروج</button></header>
 <button class="b y" id="inst" hidden>📲 ثبّت التطبيق على موبايلك</button>
+<div id="rc"></div>
 <main id="app"><p class="n">جارى التحميل…</p></main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -74,26 +76,33 @@ auth.onAuthStateChanged(function(u){
 });
 
 function loginScreen(){
-  show('<div class="card"><h2>تسجيل الدخول</h2><input id="em" type="email" inputmode="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر (6 حروف أو أكتر)"><button class="b" onclick="login()">دخول</button><button class="b y" onclick="signup()">إنشاء حساب جديد</button><p class="err" id="err"></p><p class="n">لو أول مرة، دوس إنشاء حساب جديد.</p></div>');
+  show('<div class="card"><h2>تسجيل الدخول</h2><input id="em" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)"><div class="pw"><input id="pw" type="password" placeholder="كلمة السر (6 حروف أو أرقام أو أكتر)"><button type="button" class="eye" onclick="eye()" aria-label="إظهار كلمة السر">👁</button></div><button class="b" onclick="login()">دخول</button><button class="b y" onclick="signup()">إنشاء حساب جديد</button><p class="err" id="err"></p><p class="n">لو أول مرة، دوس إنشاء حساب جديد.</p></div>');
 }
 function aerr(e){
-  var m={"auth/invalid-email":"الإيميل مش مكتوب صح","auth/weak-password":"كلمة السر لازم 6 حروف أو أكتر","auth/email-already-in-use":"الإيميل ده مسجّل قبل كده، دوس دخول","auth/invalid-credential":"الإيميل أو كلمة السر غلط","auth/wrong-password":"الإيميل أو كلمة السر غلط","auth/user-not-found":"مفيش حساب بالإيميل ده، دوس إنشاء حساب جديد","auth/too-many-requests":"محاولات كتير، جرّب بعد شوية","auth/operation-not-allowed":"تسجيل الإيميل مش مفعّل فى Firebase"};
+  var m={"auth/invalid-email":"رقم الموبايل مش مكتوب صح","auth/weak-password":"كلمة السر لازم 6 حروف أو أرقام أو أكتر","auth/email-already-in-use":"الرقم ده مسجّل قبل كده، دوس دخول","auth/invalid-credential":"رقم الموبايل أو كلمة السر غلط","auth/wrong-password":"رقم الموبايل أو كلمة السر غلط","auth/user-not-found":"مفيش حساب بالرقم ده، دوس إنشاء حساب جديد","auth/too-many-requests":"محاولات كتير، جرّب بعد شوية","auth/operation-not-allowed":"تسجيل الدخول مش مفعّل فى Firebase"};
   err(m[e.code]||"تعذر تنفيذ العملية ("+(e.code||"خطأ")+")");
 }
+function normPh(x){
+  return String(x||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/\D/g,"");
+}
+function eye(){var i=$("pw"),b=document.querySelector(".eye"),h=i.type==="password";i.type=h?"text":"password";b.textContent=h?"🙈":"👁"}
+function phEmail(ph){return ph+"@tuktuk.app"}
 function login(){
-  var e=v("em"),p=$("pw").value;
-  if(!e||!p)return err("اكتب الإيميل وكلمة السر");
-  auth.signInWithEmailAndPassword(e,p).catch(aerr);
+  var ph=normPh($("em").value),p=$("pw").value;
+  if(!ph||!p)return err("اكتب رقم الموبايل وكلمة السر");
+  if(!/^01\d{9}$/.test(ph))return err("اكتب رقم موبايل مصرى من 11 رقم");
+  auth.signInWithEmailAndPassword(phEmail(ph),p).catch(aerr);
 }
 function signup(){
-  var e=v("em"),p=$("pw").value;
-  if(!e||!p)return err("اكتب الإيميل وكلمة السر");
-  auth.createUserWithEmailAndPassword(e,p).catch(aerr);
+  var ph=normPh($("em").value),p=$("pw").value;
+  if(!ph||!p)return err("اكتب رقم الموبايل وكلمة السر");
+  if(!/^01\d{9}$/.test(ph))return err("اكتب رقم موبايل مصرى من 11 رقم");
+  auth.createUserWithEmailAndPassword(phEmail(ph),p).catch(aerr);
 }
 
 function regScreen(u){
   show('<div class="card"><h2>بيانات التسجيل</h2><div class="two"><button class="b" id="r1" onclick="setRole(\'rider\')">راكب</button><button class="b off" id="r2" onclick="setRole(\'driver\')">سواق</button></div>'
-  +'<input id="nm" placeholder="الاسم بالكامل"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)"><input id="nid" type="tel" inputmode="numeric" maxlength="14" placeholder="رقم البطاقة (14 رقم)">'
+  +'<input id="nm" placeholder="الاسم بالكامل"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)" value="'+esc((u.email||"").split("@")[0])+'" readonly><input id="nid" type="tel" inputmode="numeric" maxlength="14" placeholder="رقم البطاقة (14 رقم)">'
   +'<p class="n" id="hint">الراكب بيتفعّل على طول.</p><button class="b y" onclick="register()">تسجيل</button><p class="err" id="err"></p></div>');
   role0="rider";
 }
@@ -101,14 +110,36 @@ function setRole(r){
   role0=r;$("r1").className="b"+(r==="rider"?"":" off");$("r2").className="b"+(r==="driver"?"":" off");
   $("hint").textContent=r==="driver"?"السواق بيتراجع من الإدارة قبل ما يبدأ يستقبل رحلات.":"الراكب بيتفعّل على طول.";
 }
+var SMS_ON=false, cr=null, rcv=null, reg=null;
+function saveProfile(){
+  var u=auth.currentUser;
+  db.collection("users").doc(u.uid).set({name:reg.nm,nid:reg.nid,phone:reg.ph,role:role0,status:role0==="driver"?"pending":"active",phoneVerified:!!u.phoneNumber,createdAt:ts()})
+  .then(function(){location.reload()}).catch(function(){err("تعذر الحفظ، حاول تانى")});
+}
 function register(){
-  var nm=v("nm"),nid=v("nid"),ph=v("ph");
+  var nm=v("nm"),nid=v("nid"),ph=normPh(v("ph"));
   if(nm.length<3)return err("اكتب الاسم بالكامل");
   if(!/^01\d{9}$/.test(ph))return err("اكتب رقم موبايل مصرى من 11 رقم");
   if(!/^\d{14}$/.test(nid))return err("رقم البطاقة لازم 14 رقم");
+  reg={nm:nm,nid:nid,ph:ph};
   var u=auth.currentUser;
-  db.collection("users").doc(u.uid).set({name:nm,nid:nid,phone:ph,role:role0,status:role0==="driver"?"pending":"active",createdAt:ts()})
-  .then(function(){location.reload()}).catch(function(){err("تعذر الحفظ، حاول تانى")});
+  if(!SMS_ON||u.phoneNumber)return saveProfile();
+  err("جارى إرسال الكود…");
+  try{if(!rcv)rcv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"})}catch(x){return err("تعذر تجهيز التحقق")}
+  u.linkWithPhoneNumber("+2"+ph,rcv).then(function(r){
+    cr=r;
+    show('<div class="card"><h2>كود التأكيد</h2><p class="n">بعتنالك رسالة SMS على '+esc(ph)+'. اكتب الكود (6 أرقام).</p><input id="cd" type="tel" inputmode="numeric" maxlength="6" placeholder="كود التأكيد"><button class="b" onclick="confirmCode()">تأكيد</button><button class="b y" onclick="regScreen(auth.currentUser)">رجوع</button><p class="err" id="err"></p></div>');
+  }).catch(function(e){
+    var m={"auth/credential-already-in-use":"الرقم ده متأكد على حساب تانى","auth/provider-already-linked":"الرقم متأكد بالفعل","auth/invalid-phone-number":"رقم الموبايل مش صح","auth/too-many-requests":"محاولات كتير، جرّب بعد شوية","auth/quota-exceeded":"عدد الرسائل خلص النهارده","auth/billing-not-enabled":"الفوترة مش مفعّلة فى Firebase","auth/operation-not-allowed":"الـSMS مش مفعّل لمصر فى Firebase"};
+    err(m[e.code]||"تعذر إرسال الكود ("+(e.code||"خطأ")+")");
+    try{rcv.clear()}catch(x){} rcv=null;
+  });
+}
+function confirmCode(){
+  var c=v("cd");
+  if(!/^\d{6}$/.test(c))return err("اكتب الكود المكوّن من 6 أرقام");
+  cr.confirm(c).then(function(){saveProfile()}).catch(function(e){
+    err(e.code==="auth/code-expired"?"الكود انتهت صلاحيته، ارجع وابعته تانى":"الكود غلط")});
 }
 
 function riderScreen(){
