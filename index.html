@@ -20,7 +20,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 h1{font-size:21px;margin:0}
 h2{font-size:17px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
-input,select{width:100%;padding:12px;margin:5px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
 button{font:inherit;cursor:pointer}
 .b{width:100%;margin-top:8px;padding:13px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-weight:700}
 .b.y{background:var(--acc);color:#1b2620}
@@ -108,7 +108,7 @@ function regScreen(u){
 }
 function setRole(r){
   role0=r;$("r1").className="b"+(r==="rider"?"":" off");$("r2").className="b"+(r==="driver"?"":" off");
-  $("hint").textContent=r==="driver"?"السواق بيتراجع من الإدارة قبل ما يبدأ يستقبل رحلات.":"الراكب بيتفعّل على طول.";
+  $("hint").textContent=r==="driver"?"السواق بيتراجع من الإدارة قبل ما يبدأ. وبيتخصم 1 جنيه من كل رحلة نظير خدمات التطبيق.":"الراكب بيتفعّل على طول.";
 }
 var SMS_ON=false, cr=null, rcv=null, reg=null;
 function saveProfile(){
@@ -142,59 +142,106 @@ function confirmCode(){
     err(e.code==="auth/code-expired"?"الكود انتهت صلاحيته، ارجع وابعته تانى":"الكود غلط")});
 }
 
+var FV=firebase.firestore.FieldValue;
+var VT={tuk:"🛺 توكتوك",moto:"🏍 موتوسيكل"};
+var VINFO={tuk:"التوكتوك: مركبة بثلاث عجلات، تشيل لحد 3 ركاب، مناسبة للمشاوير داخل البلد.",moto:"الموتوسيكل: مركبة بعجلتين، تشيل راكب واحد بس، أسرع فى المشاوير القصيرة والزحمة."};
+var VSEL='<select id="vt" onchange="vinfo()"><option value="tuk">🛺 توكتوك</option><option value="moto">🏍 موتوسيكل</option></select>';
+function vinfo(){var e=$("vi");if(e)e.textContent=VINFO[$("vt").value]}
+function cmpBox(){return'<div class="card"><h2>📣 الشكاوى</h2><textarea id="cm" rows="3" placeholder="اكتب شكواك هنا"></textarea><button class="b y" onclick="complain()">إرسال الشكوى</button><p class="err" id="cerr"></p></div>'}
+function complain(){
+  var t=v("cm"),e=$("cerr");
+  if(t.length<5){e.style.color="";e.textContent="اكتب الشكوى بالتفصيل";return}
+  db.collection("complaints").add({uid:me.uid,name:me.name,phone:me.phone,role:me.role,text:t,createdAt:ts()})
+  .then(function(){$("cm").value="";e.style.color="var(--pri)";e.textContent="تم إرسال شكواك للإدارة"})
+  .catch(function(){e.style.color="";e.textContent="تعذر إرسال الشكوى"});
+}
+
 function riderScreen(){
-  show('<div class="card"><h2>اطلب توكتوك</h2><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="nt" placeholder="ملاحظة للسواق (اختيارى)"><button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div><div class="card"><h2>رحلاتى</h2><div id="list"></div></div>');
+  show('<div class="card"><h2>اطلب مشوار</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="pr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><input id="nt" placeholder="ملاحظة للسواق (اختيارى)"><button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div><div class="card"><h2>رحلاتى</h2><div id="list"></div></div>'+cmpBox());
   subs.push(db.collection("trips").where("riderId","==",me.uid).onSnapshot(function(s){
     var a=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return(y.createdAt?y.createdAt.seconds:9e9)-(x.createdAt?x.createdAt.seconds:9e9)}).slice(0,6);
     $("list").innerHTML=a.length?a.map(function(t){
-      return'<div class="row"><span class="tag">'+ST[t.status]+'</span><br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)
+      return'<div class="row"><span class="tag">'+ST[t.status]+'</span> '+(VT[t.vt]||VT.tuk)+'<br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)
+      +(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")
       +(t.driverName?'<br>السواق: '+esc(t.driverName)+' — <a href="tel:'+esc(t.driverPhone)+'">'+esc(t.driverPhone)+'</a>':"")
+      +(t.status==="accepted"?'<br>المركبة: '+esc(t.vehDesc||"")+(t.riderOk?'<br>✅ وافقت على المركبة':'<br><span class="n">المركبة دى مناسبة للرحلة؟</span><br><button class="b s" onclick="vehOk(\''+t.id+'\',true)">مناسبة ✅</button><button class="b s r" onclick="vehOk(\''+t.id+'\',false)">مش مناسبة ❌</button>'):"")
       +((t.status==="requested"||t.status==="accepted")?'<br><button class="b s r" onclick="setTrip(\''+t.id+'\',\'cancelled\')">إلغاء</button>':"")+'</div>';
     }).join(""):'<p class="n">لسه مفيش رحلات. اطلب أول رحلة.</p>';
   }));
+}
+function vehOk(id,ok){
+  var r=db.collection("trips").doc(id);
+  if(ok)return r.update({riderOk:true});
+  r.get().then(function(d){return r.update({status:"requested",riderOk:FV.delete(),driverId:FV.delete(),driverName:FV.delete(),driverPhone:FV.delete(),vehDesc:FV.delete(),rejectedBy:FV.arrayUnion(d.data().driverId)})});
 }
 function locate(){
   if(!navigator.geolocation)return err("الموبايل مش بيدعم تحديد الموقع");
   navigator.geolocation.getCurrentPosition(function(p){pos={lat:p.coords.latitude,lng:p.coords.longitude};$("pk").value="موقعى الحالى";err("")},function(){err("اسمح للموقع من إعدادات المتصفح")},{enableHighAccuracy:true,timeout:15000});
 }
 function request(){
-  var pk=v("pk"),ds=v("ds");
+  var pk=v("pk"),ds=v("ds"),pr=normPh(v("pr"));
   if(!pk||!ds)return err("اكتب مكانك ووجهتك");
-  var t={riderId:me.uid,riderName:me.name,riderPhone:me.phone,pickup:pk,dest:ds,note:v("nt"),status:"requested",createdAt:ts()};
+  var t={riderId:me.uid,riderName:me.name,riderPhone:me.phone,pickup:pk,dest:ds,note:v("nt"),vt:$("vt").value,status:"requested",createdAt:ts()};
+  if(pr)t.offer=Number(pr);
   if(pos&&pk==="موقعى الحالى"){t.lat=pos.lat;t.lng=pos.lng}
-  db.collection("trips").add(t).then(function(){$("pk").value=$("ds").value=$("nt").value="";err("")}).catch(function(){err("تعذر إرسال الطلب")});
+  db.collection("trips").add(t).then(function(){$("pk").value=$("ds").value=$("nt").value=$("pr").value="";err("")}).catch(function(){err("تعذر إرسال الطلب")});
 }
-function setTrip(id,s){db.collection("trips").doc(id).update({status:s})}
+function setTrip(id,s){var u={status:s};if(s==="done")u.fee=1;db.collection("trips").doc(id).update(u)}
+
+function vehScreen(){
+  show('<div class="card"><h2>بيانات مركبتك</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="vd" placeholder="وصف المركبة (اللون / رقم اللوحة)"><p class="n">⚠️ شرط: بيتخصم 1 جنيه من كل رحلة تتم، على صاحب المركبة، نظير خدمات التطبيق.</p><label class="n"><input type="checkbox" id="ag" style="width:auto"> موافق على الشرط</label><button class="b" onclick="saveVeh()">حفظ</button><p class="err" id="err"></p></div>');
+}
+function saveVeh(){
+  var d=v("vd");
+  if(d.length<3)return err("اكتب وصف المركبة");
+  if(!$("ag").checked)return err("لازم توافق على شرط الخصم");
+  db.collection("users").doc(me.uid).update({vt:$("vt").value,vehDesc:d,feeAgreed:true}).then(function(){location.reload()}).catch(function(){err("تعذر الحفظ")});
+}
 
 function driverScreen(){
   if(me.status==="pending")return show('<div class="card"><h2>طلبك قيد المراجعة</h2><p class="n">الإدارة هتراجع بياناتك وتفعّل حسابك. افتح التطبيق تانى بعد التفعيل.</p></div>');
   if(me.status==="rejected")return show('<div class="card"><h2>تعذر تفعيل الحساب</h2><p class="n">اتواصل مع الإدارة لمعرفة السبب.</p></div>');
-  show('<div class="card"><h2>رحلتى الحالية</h2><div id="mine"><p class="n">مفيش رحلة حالياً.</p></div></div><div class="card"><h2>طلبات جديدة</h2><div id="list"></div><p class="err" id="err"></p></div>');
+  if(!me.vt)return vehScreen();
+  show('<div class="card"><h2>رحلتى الحالية ('+VT[me.vt]+')</h2><div id="mine"><p class="n">مفيش رحلة حالياً.</p></div></div><div class="card"><h2>طلبات جديدة</h2><div id="list"></div><p class="err" id="err"></p></div><div class="card"><h2>💰 حساب التطبيق</h2><p class="n" id="fee">…</p><p class="n">بيتخصم 1 جنيه من كل رحلة منتهية نظير خدمات التطبيق.</p></div>'+cmpBox());
   subs.push(db.collection("trips").where("driverId","==",me.uid).where("status","==","accepted").onSnapshot(function(s){
     $("mine").innerHTML=s.empty?'<p class="n">مفيش رحلة حالياً.</p>':s.docs.map(function(d){var t=d.data();
-      return'<div class="row">الراكب: '+esc(t.riderName)+' — <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.note?'<br>ملاحظة: '+esc(t.note):"")
+      return'<div class="row">الراكب: '+esc(t.riderName)+' — <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")
+      +'<br>'+(t.riderOk?'✅ الراكب وافق على المركبة':'⏳ فى انتظار موافقة الراكب على المركبة')
       +'<br><button class="b s" onclick="setTrip(\''+d.id+'\',\'done\')">تمت الرحلة</button></div>'}).join("");
   }));
   subs.push(db.collection("trips").where("status","==","requested").onSnapshot(function(s){
-    $("list").innerHTML=s.empty?'<p class="n">مفيش طلبات دلوقتى. الصفحة بتتحدث لوحدها.</p>':s.docs.map(function(d){var t=d.data();
-      return'<div class="row">من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الرحلة</button></div>'}).join("");
+    var a=s.docs.filter(function(d){var t=d.data();return(t.vt||"tuk")===me.vt&&(t.rejectedBy||[]).indexOf(me.uid)<0});
+    $("list").innerHTML=!a.length?'<p class="n">مفيش طلبات دلوقتى. الصفحة بتتحدث لوحدها.</p>':a.map(function(d){var t=d.data();
+      return'<div class="row">من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح من الراكب: <b>'+esc(t.offer)+' جنيه</b>':"")+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الرحلة</button></div>'}).join("");
+  }));
+  subs.push(db.collection("trips").where("driverId","==",me.uid).where("status","==","done").onSnapshot(function(s){
+    $("fee").textContent="رحلات منتهية: "+s.size+" — مستحقات التطبيق: "+s.size+" جنيه";
   }));
 }
 function accept(id){
   var r=db.collection("trips").doc(id);
   db.runTransaction(function(tx){return tx.get(r).then(function(d){
     if(!d.exists||d.data().status!=="requested")throw new Error("taken");
-    tx.update(r,{status:"accepted",driverId:me.uid,driverName:me.name,driverPhone:me.phone});
+    tx.update(r,{status:"accepted",driverId:me.uid,driverName:me.name,driverPhone:me.phone,vehDesc:me.vehDesc||"",vt:me.vt});
   })}).catch(function(){err("الرحلة دى اتاخدت بالفعل")});
 }
 
 function adminScreen(){
-  show('<div class="card"><h2>سواقين فى انتظار الموافقة</h2><div id="list"></div></div>');
+  show('<div class="card"><h2>سواقين فى انتظار الموافقة</h2><div id="list"></div></div><div class="card"><h2>📣 الشكاوى</h2><div id="cl"><p class="n">…</p></div></div><div class="card"><h2>💰 مستحقات التطبيق</h2><div id="fl"><p class="n">…</p></div></div>');
   subs.push(db.collection("users").where("role","==","driver").where("status","==","pending").onSnapshot(function(s){
     $("list").innerHTML=s.empty?'<p class="n">مفيش طلبات جديدة.</p>':s.docs.map(function(d){var u=d.data();
       return'<div class="row">'+esc(u.name)+'<br>موبايل: '+esc(u.phone)+'<br>بطاقة: '+esc(u.nid)
       +'<br><button class="b s" onclick="setUser(\''+d.id+'\',\'approved\')">موافقة</button><button class="b s r" onclick="setUser(\''+d.id+'\',\'rejected\')">رفض</button></div>'}).join("");
   }));
+  subs.push(db.collection("complaints").onSnapshot(function(s){
+    var a=s.docs.map(function(d){return d.data()}).sort(function(x,y){return(y.createdAt?y.createdAt.seconds:9e9)-(x.createdAt?x.createdAt.seconds:9e9)}).slice(0,30);
+    $("cl").innerHTML=a.length?a.map(function(c){return'<div class="row"><span class="tag">'+(c.role==="driver"?"سواق":"راكب")+'</span> '+esc(c.name)+' — <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a><br>'+esc(c.text)+'</div>'}).join(""):'<p class="n">مفيش شكاوى.</p>';
+  },function(){$("cl").innerHTML='<p class="err">تعذر تحميل الشكاوى (راجع قواعد Firestore)</p>'}));
+  subs.push(db.collection("trips").where("status","==","done").onSnapshot(function(s){
+    var m={};s.docs.forEach(function(d){var t=d.data(),k=t.driverId;if(!k)return;m[k]=m[k]||{n:t.driverName,p:t.driverPhone,c:0};m[k].c++});
+    var a=Object.keys(m).map(function(k){return m[k]});
+    $("fl").innerHTML=a.length?a.map(function(x){return'<div class="row">'+esc(x.n)+' — '+esc(x.p)+'<br>رحلات: '+x.c+' — مستحق: <b>'+x.c+' جنيه</b></div>'}).join(""):'<p class="n">مفيش رحلات منتهية لسه.</p>';
+  },function(){$("fl").innerHTML='<p class="err">تعذر تحميل المستحقات</p>'}));
 }
 function setUser(id,s){db.collection("users").doc(id).update({status:s})}
 </script>
