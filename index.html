@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f4c3a">
+<meta name="theme-color" content="#1d4ed8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="توكتوك">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
 <title>توكتوك كفر صقر</title>
 <style>
-:root{--bg:#f7f3e8;--card:#fffdf6;--tx:#1b2620;--mut:#66705f;--pri:#0f4c3a;--acc:#f2b705;--bd:#e3dcc6;--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#121a16;--card:#1a241f;--tx:#f1efe4;--mut:#a3ad9c;--pri:#2f9c76;--acc:#f2b705;--bd:#2b3a32;--bad:#ff8a80}}
+:root{--bg:#f3f6fb;--card:#ffffff;--tx:#14213d;--mut:#5b6778;--pri:#1d4ed8;--acc:#f59e0b;--bd:#dbe3ef;--bad:#c62828}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#18223a;--tx:#eef2fa;--mut:#9fb0c8;--pri:#3b74f0;--acc:#f59e0b;--bd:#263554;--bad:#ff8a80}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;max-width:520px;margin:auto;padding:0 14px 40px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;max-width:520px;margin:auto;padding:0 14px 96px}
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 0 8px}
 h1{font-size:21px;margin:0}
 h2{font-size:17px;margin:0 0 10px}
@@ -23,25 +23,33 @@ h2{font-size:17px;margin:0 0 10px}
 input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
 button{font:inherit;cursor:pointer}
 .b{width:100%;margin-top:8px;padding:13px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-weight:700}
-.b.y{background:var(--acc);color:#1b2620}
+.b.y{background:var(--acc);color:#14213d}
 .b.r{background:var(--bad)}
 .b.s{width:auto;padding:8px 14px;font-size:14px;margin:6px 0 0 6px}
 .l{background:none;border:0;color:var(--mut);font-size:14px}
 .n{color:var(--mut);font-size:13px;line-height:1.7}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 .row{border-top:1px solid var(--bd);padding:10px 0;line-height:1.8;font-size:15px}
-.tag{display:inline-block;background:var(--acc);color:#1b2620;border-radius:8px;padding:1px 9px;font-size:13px;font-weight:700}
+.tag{display:inline-block;background:var(--acc);color:#14213d;border-radius:8px;padding:1px 9px;font-size:13px;font-weight:700}
 a{color:var(--pri);font-weight:700}
 .two{display:flex;gap:8px}.two .b{margin-top:0}
 .off{opacity:.55}
 .pw{position:relative}.pw input{padding-left:48px}.eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;padding:6px 10px;line-height:1}
+.idp{width:48%;border-radius:8px;border:1px solid var(--bd);margin:4px 1%;vertical-align:top}.idp.big{width:100%;margin:4px 0}
+.pv{width:100%;max-height:150px;object-fit:contain;border-radius:8px;margin:4px 0}
+[hidden]{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:130px;background:none;border:0;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px}
+nav button span{font-size:22px;line-height:1}
+nav button.on{color:var(--pri);font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🛺 توكتوك كفر صقر</h1><button class="l" id="out" onclick="auth.signOut()" hidden>خروج</button></header>
+<header><h1><img src="icon-192.png?v=2" width="32" height="32" alt="" style="vertical-align:middle;border-radius:9px"> توكتوك كفر صقر</h1><button class="l" id="out" onclick="auth.signOut()" hidden>خروج</button></header>
 <button class="b y" id="inst" hidden>📲 ثبّت التطبيق على موبايلك</button>
 <div id="rc"></div>
 <main id="app"><p class="n">جارى التحميل…</p></main>
+<nav id="nav" hidden></nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -60,7 +68,21 @@ var $=function(i){return document.getElementById(i)}, me=null, subs=[], conf=nul
 var ST={requested:"فى انتظار سواق",accepted:"السواق فى الطريق",done:"تمت الرحلة",cancelled:"ملغية"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function v(i){return $(i).value.trim()}
-function show(h){$("app").innerHTML=h}
+function show(h){$("app").innerHTML=h;$("nav").hidden=true}
+function pg(id,h){return'<section data-p="'+id+'" hidden>'+h+'</section>'}
+function pages(l){
+  $("nav").innerHTML=l.map(function(p){return'<button id="t_'+p[0]+'" onclick="goto(\''+p[0]+'\')"><span>'+p[1]+'</span>'+p[2]+'</button>'}).join("");
+  $("nav").hidden=false;goto(l[0][0]);
+}
+function goto(id){
+  document.querySelectorAll("[data-p]").forEach(function(e){e.hidden=e.getAttribute("data-p")!==id});
+  document.querySelectorAll("#nav button").forEach(function(b){b.className=b.id==="t_"+id?"on":""});
+  window.scrollTo(0,0);
+}
+function meCard(x){
+  return'<div class="card"><h2>👤 حسابى</h2><div class="row">الاسم: '+esc(me.name)+'<br>الموبايل: '+esc(me.phone)+'<br>النوع: '+(me.role==="driver"?"سواق":me.role==="admin"?"إدارة":"راكب")+'</div><button class="b r" onclick="auth.signOut()">تسجيل خروج</button></div>'+(x||"")
+  +'<div class="card"><h2>ℹ️ عن التطبيق</h2><p class="n">توكتوك كفر صقر: اطلب توكتوك أو موتوسيكل داخل مركز كفر صقر. بيانات السواقين بتتراجع من الإدارة قبل ما يشتغلوا، ولو حصل أى مشكلة ابعت شكوى من صفحة الشكاوى.</p></div>';
+}
 function err(t){var e=$("err");if(e)e.textContent=t}
 function stop(){subs.forEach(function(f){f()});subs=[]}
 function map(t){return t.lat?'<br><a target="_blank" href="https://www.google.com/maps?q='+t.lat+','+t.lng+'">افتح الموقع فى الخريطة</a>':""}
@@ -103,27 +125,71 @@ function signup(){
 function regScreen(u){
   show('<div class="card"><h2>بيانات التسجيل</h2><div class="two"><button class="b" id="r1" onclick="setRole(\'rider\')">راكب</button><button class="b off" id="r2" onclick="setRole(\'driver\')">سواق</button></div>'
   +'<input id="nm" placeholder="الاسم بالكامل"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)" value="'+esc((u.email||"").split("@")[0])+'" readonly><input id="nid" type="tel" inputmode="numeric" maxlength="14" placeholder="رقم البطاقة (14 رقم)">'
+  +'<div id="dx" hidden><p class="n">📷 صورة البطاقة (الوش)</p><input id="idf" type="file" accept="image/*" onchange="pickId(\'f\',this)"><img id="pvf" class="pv" hidden><p class="n">📷 صورة البطاقة (الضهر)</p><input id="idb" type="file" accept="image/*" onchange="pickId(\'b\',this)"><img id="pvb" class="pv" hidden></div>'
   +'<p class="n" id="hint">الراكب بيتفعّل على طول.</p><button class="b y" onclick="register()">تسجيل</button><p class="err" id="err"></p></div>');
   role0="rider";
+  ["f","b"].forEach(function(k){if(idp[k]){$("pv"+k).src=idp[k];$("pv"+k).hidden=false}});
 }
 function setRole(r){
   role0=r;$("r1").className="b"+(r==="rider"?"":" off");$("r2").className="b"+(r==="driver"?"":" off");
-  $("hint").textContent=r==="driver"?"السواق بيتراجع من الإدارة قبل ما يبدأ. وبيتخصم 1 جنيه من كل رحلة نظير خدمات التطبيق.":"الراكب بيتفعّل على طول.";
+  $("dx").hidden=r!=="driver";
+  $("hint").textContent=r==="driver"?"السواق لازم يكون عمره 18 سنة أو أكتر، ويرفع صورة البطاقة وش وضهر، ويتأكد رقمه برسالة SMS. الإدارة بتراجع بياناته قبل ما يبدأ. وبيتخصم 1 جنيه من كل رحلة نظير خدمات التطبيق.":"الراكب بيتفعّل على طول.";
 }
-var SMS_ON=false, cr=null, rcv=null, reg=null;
+var SMS_DRIVERS=true, cr=null, rcv=null, reg=null, idp={f:null,b:null};
+function nidAge(n){
+  if(!/^[23]\d{13}$/.test(n))return -1;
+  var y=(n.charAt(0)==="2"?1900:2000)+Number(n.substr(1,2)),m=Number(n.substr(3,2)),d=Number(n.substr(5,2));
+  var b=new Date(y,m-1,d);
+  if(b.getFullYear()!==y||b.getMonth()!==m-1||b.getDate()!==d)return -1;
+  var t=new Date(),a=t.getFullYear()-y;
+  if(t.getMonth()<m-1||(t.getMonth()===m-1&&t.getDate()<d))a--;
+  return a<0?-1:a;
+}
+function shrink(file){
+  return new Promise(function(ok,no){
+    var r=new FileReader();r.onerror=no;
+    r.onload=function(){
+      var im=new Image();im.onerror=no;
+      im.onload=function(){
+        var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        var q=.65,d=c.toDataURL("image/jpeg",q);
+        while(d.length>260000&&q>.3){q-=.1;d=c.toDataURL("image/jpeg",q)}
+        ok(d);
+      };
+      im.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function pickId(k,el){
+  var f=el.files&&el.files[0];if(!f)return;
+  err("جارى تجهيز الصورة…");
+  shrink(f).then(function(d){idp[k]=d;$("pv"+k).src=d;$("pv"+k).hidden=false;err("")}).catch(function(){idp[k]=null;err("تعذر قراءة الصورة، جرّب صورة تانية")});
+}
+function idimg(s){return/^data:image\//.test(s||"")?'<img class="idp" src="'+esc(s)+'" onclick="this.classList.toggle(\'big\')">':""}
 function saveProfile(){
   var u=auth.currentUser;
-  db.collection("users").doc(u.uid).set({name:reg.nm,nid:reg.nid,phone:reg.ph,role:role0,status:role0==="driver"?"pending":"active",phoneVerified:!!u.phoneNumber,createdAt:ts()})
+  var o={name:reg.nm,nid:reg.nid,phone:reg.ph,age:reg.age,role:role0,status:role0==="driver"?"pending":"active",phoneVerified:!!u.phoneNumber,createdAt:ts()};
+  if(role0==="driver"){o.idFront=idp.f;o.idBack=idp.b}
+  db.collection("users").doc(u.uid).set(o)
   .then(function(){location.reload()}).catch(function(){err("تعذر الحفظ، حاول تانى")});
 }
 function register(){
-  var nm=v("nm"),nid=v("nid"),ph=normPh(v("ph"));
+  var nm=v("nm"),nid=normPh(v("nid")),ph=normPh(v("ph"));
   if(nm.length<3)return err("اكتب الاسم بالكامل");
   if(!/^01\d{9}$/.test(ph))return err("اكتب رقم موبايل مصرى من 11 رقم");
   if(!/^\d{14}$/.test(nid))return err("رقم البطاقة لازم 14 رقم");
-  reg={nm:nm,nid:nid,ph:ph};
+  var ag=nidAge(nid);
+  if(role0==="driver"){
+    if(ag<0)return err("رقم البطاقة مش صحيح، راجعه");
+    if(ag<18)return err("التسجيل كسواق لمن عمره 18 سنة أو أكتر");
+    if(!idp.f||!idp.b)return err("لازم ترفع صورة البطاقة وش وضهر");
+  }
+  reg={nm:nm,nid:nid,ph:ph,age:ag>=0?ag:null};
   var u=auth.currentUser;
-  if(!SMS_ON||u.phoneNumber)return saveProfile();
+  if(role0!=="driver"||!SMS_DRIVERS||u.phoneNumber)return saveProfile();
   err("جارى إرسال الكود…");
   try{if(!rcv)rcv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"})}catch(x){return err("تعذر تجهيز التحقق")}
   u.linkWithPhoneNumber("+2"+ph,rcv).then(function(r){
@@ -157,14 +223,19 @@ function complain(){
 }
 
 function riderScreen(){
-  show('<div class="card"><h2>اطلب مشوار</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="pr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><input id="nt" placeholder="ملاحظة للسواق (اختيارى)"><button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div><div class="card"><h2>رحلاتى</h2><div id="list"></div></div>'+cmpBox());
+  show(pg("home",'<div class="card"><h2>اطلب مشوار</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="pr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="sk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="nt" placeholder="ملاحظة للسواق (اختيارى)"><button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div>')
+  +pg("trips",'<div class="card"><h2>رحلاتى</h2><div id="list"></div></div>')
+  +pg("help",cmpBox())
+  +pg("me",meCard()));
+  pages([["home","🛺","اطلب"],["trips","🧾","رحلاتى"],["help","📣","شكاوى"],["me","👤","حسابى"]]);
   subs.push(db.collection("trips").where("riderId","==",me.uid).onSnapshot(function(s){
     var a=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return(y.createdAt?y.createdAt.seconds:9e9)-(x.createdAt?x.createdAt.seconds:9e9)}).slice(0,6);
     $("list").innerHTML=a.length?a.map(function(t){
       return'<div class="row"><span class="tag">'+ST[t.status]+'</span> '+(VT[t.vt]||VT.tuk)+'<br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)
       +(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")
+      +(t.smk==="no"?'<br>🚭 طلبت سواق غير مدخن':"")
       +(t.driverName?'<br>السواق: '+esc(t.driverName)+' — <a href="tel:'+esc(t.driverPhone)+'">'+esc(t.driverPhone)+'</a>':"")
-      +(t.status==="accepted"?'<br>المركبة: '+esc(t.vehDesc||"")+(t.riderOk?'<br>✅ وافقت على المركبة':'<br><span class="n">المركبة دى مناسبة للرحلة؟</span><br><button class="b s" onclick="vehOk(\''+t.id+'\',true)">مناسبة ✅</button><button class="b s r" onclick="vehOk(\''+t.id+'\',false)">مش مناسبة ❌</button>'):"")
+      +(t.status==="accepted"?'<br>المركبة: '+esc(t.vehDesc||"")+'<br>كود المركبة: '+esc(t.vehCode||"-")+'<br>صاحب المركبة: '+esc(t.vehOwner||"-")+'<br>'+(t.drvSmk?"🚬 السواق مدخن":"🚭 السواق غير مدخن")+(t.riderOk?'<br>✅ وافقت على المركبة':'<br><span class="n">المركبة دى مناسبة للرحلة؟</span><br><button class="b s" onclick="vehOk(\''+t.id+'\',true)">مناسبة ✅</button><button class="b s r" onclick="vehOk(\''+t.id+'\',false)">مش مناسبة ❌</button>'):"")
       +((t.status==="requested"||t.status==="accepted")?'<br><button class="b s r" onclick="setTrip(\''+t.id+'\',\'cancelled\')">إلغاء</button>':"")+'</div>';
     }).join(""):'<p class="n">لسه مفيش رحلات. اطلب أول رحلة.</p>';
   }));
@@ -172,7 +243,7 @@ function riderScreen(){
 function vehOk(id,ok){
   var r=db.collection("trips").doc(id);
   if(ok)return r.update({riderOk:true});
-  r.get().then(function(d){return r.update({status:"requested",riderOk:FV.delete(),driverId:FV.delete(),driverName:FV.delete(),driverPhone:FV.delete(),vehDesc:FV.delete(),rejectedBy:FV.arrayUnion(d.data().driverId)})});
+  r.get().then(function(d){return r.update({status:"requested",riderOk:FV.delete(),driverId:FV.delete(),driverName:FV.delete(),driverPhone:FV.delete(),vehDesc:FV.delete(),vehCode:FV.delete(),vehOwner:FV.delete(),drvSmk:FV.delete(),rejectedBy:FV.arrayUnion(d.data().driverId)})});
 }
 function locate(){
   if(!navigator.geolocation)return err("الموبايل مش بيدعم تحديد الموقع");
@@ -181,28 +252,36 @@ function locate(){
 function request(){
   var pk=v("pk"),ds=v("ds"),pr=normPh(v("pr"));
   if(!pk||!ds)return err("اكتب مكانك ووجهتك");
-  var t={riderId:me.uid,riderName:me.name,riderPhone:me.phone,pickup:pk,dest:ds,note:v("nt"),vt:$("vt").value,status:"requested",createdAt:ts()};
+  var t={riderId:me.uid,riderName:me.name,riderPhone:me.phone,pickup:pk,dest:ds,note:v("nt"),vt:$("vt").value,smk:$("sk").value,status:"requested",createdAt:ts()};
   if(pr)t.offer=Number(pr);
   if(pos&&pk==="موقعى الحالى"){t.lat=pos.lat;t.lng=pos.lng}
-  db.collection("trips").add(t).then(function(){$("pk").value=$("ds").value=$("nt").value=$("pr").value="";err("")}).catch(function(){err("تعذر إرسال الطلب")});
+  db.collection("trips").add(t).then(function(){$("pk").value=$("ds").value=$("nt").value=$("pr").value="";err("");goto("trips")}).catch(function(){err("تعذر إرسال الطلب")});
 }
 function setTrip(id,s){var u={status:s};if(s==="done")u.fee=1;db.collection("trips").doc(id).update(u)}
 
 function vehScreen(){
-  show('<div class="card"><h2>بيانات مركبتك</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="vd" placeholder="وصف المركبة (اللون / رقم اللوحة)"><p class="n">⚠️ شرط: بيتخصم 1 جنيه من كل رحلة تتم، على صاحب المركبة، نظير خدمات التطبيق.</p><label class="n"><input type="checkbox" id="ag" style="width:auto"> موافق على الشرط</label><button class="b" onclick="saveVeh()">حفظ</button><p class="err" id="err"></p></div>');
+  show('<div class="card"><h2>بيانات مركبتك</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="vo" placeholder="اسم صاحب المركبة (لو انت صاحبها اكتب اسمك)" value="'+esc(me.vehOwner||"")+'"><input id="vc" placeholder="كود / رقم لوحة المركبة" value="'+esc(me.vehCode||"")+'"><input id="vd" placeholder="وصف المركبة (اللون / الموديل)" value="'+esc(me.vehDesc||"")+'"><select id="sm"><option value="">هل انت مدخن؟ (اختار)</option><option value="no">🚭 غير مدخن</option><option value="yes">🚬 مدخن</option></select><p class="n">⚠️ شرط: بيتخصم 1 جنيه من كل رحلة تتم، على صاحب المركبة، نظير خدمات التطبيق.</p><label class="n"><input type="checkbox" id="ag" style="width:auto"> موافق على الشرط</label><button class="b" onclick="saveVeh()">حفظ</button><p class="err" id="err"></p></div>');
+  if(me.vt){$("vt").value=me.vt;vinfo()}
 }
 function saveVeh(){
-  var d=v("vd");
+  var o=v("vo"),c=v("vc"),d=v("vd"),sm=v("sm");
+  if(o.length<3)return err("اكتب اسم صاحب المركبة");
+  if(c.length<2)return err("اكتب كود / رقم لوحة المركبة");
   if(d.length<3)return err("اكتب وصف المركبة");
+  if(!sm)return err("اختار هل انت مدخن ولا لأ");
   if(!$("ag").checked)return err("لازم توافق على شرط الخصم");
-  db.collection("users").doc(me.uid).update({vt:$("vt").value,vehDesc:d,feeAgreed:true}).then(function(){location.reload()}).catch(function(){err("تعذر الحفظ")});
+  db.collection("users").doc(me.uid).update({vt:$("vt").value,vehOwner:o,vehCode:c,vehDesc:d,smoker:sm==="yes",feeAgreed:true}).then(function(){location.reload()}).catch(function(){err("تعذر الحفظ")});
 }
 
 function driverScreen(){
   if(me.status==="pending")return show('<div class="card"><h2>طلبك قيد المراجعة</h2><p class="n">الإدارة هتراجع بياناتك وتفعّل حسابك. افتح التطبيق تانى بعد التفعيل.</p></div>');
   if(me.status==="rejected")return show('<div class="card"><h2>تعذر تفعيل الحساب</h2><p class="n">اتواصل مع الإدارة لمعرفة السبب.</p></div>');
-  if(!me.vt)return vehScreen();
-  show('<div class="card"><h2>رحلتى الحالية ('+VT[me.vt]+')</h2><div id="mine"><p class="n">مفيش رحلة حالياً.</p></div></div><div class="card"><h2>طلبات جديدة</h2><div id="list"></div><p class="err" id="err"></p></div><div class="card"><h2>💰 حساب التطبيق</h2><p class="n" id="fee">…</p><p class="n">بيتخصم 1 جنيه من كل رحلة منتهية نظير خدمات التطبيق.</p></div>'+cmpBox());
+  if(!me.vt||!me.vehCode||!me.vehOwner||me.smoker===undefined)return vehScreen();
+  show(pg("reqs",'<div class="card"><h2>طلبات جديدة ('+VT[me.vt]+')</h2><div id="list"></div><p class="err" id="err"></p></div>')
+  +pg("mine",'<div class="card"><h2>رحلتى الحالية</h2><div id="mine"><p class="n">مفيش رحلة حالياً.</p></div></div>')
+  +pg("help",cmpBox())
+  +pg("me",meCard('<div class="card"><h2>🛺 مركبتى</h2><div class="row">النوع: '+VT[me.vt]+'<br>صاحب المركبة: '+esc(me.vehOwner)+'<br>الكود: '+esc(me.vehCode)+'<br>الوصف: '+esc(me.vehDesc)+'<br>'+(me.smoker?"🚬 مدخن":"🚭 غير مدخن")+'</div></div><div class="card"><h2>💰 حساب التطبيق</h2><p class="n" id="fee">…</p><p class="n">بيتخصم 1 جنيه من كل رحلة منتهية نظير خدمات التطبيق.</p></div>')));
+  pages([["reqs","🔔","طلبات"],["mine","🛺","رحلتى"],["help","📣","شكاوى"],["me","👤","حسابى"]]);
   subs.push(db.collection("trips").where("driverId","==",me.uid).where("status","==","accepted").onSnapshot(function(s){
     $("mine").innerHTML=s.empty?'<p class="n">مفيش رحلة حالياً.</p>':s.docs.map(function(d){var t=d.data();
       return'<div class="row">الراكب: '+esc(t.riderName)+' — <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")
@@ -210,7 +289,7 @@ function driverScreen(){
       +'<br><button class="b s" onclick="setTrip(\''+d.id+'\',\'done\')">تمت الرحلة</button></div>'}).join("");
   }));
   subs.push(db.collection("trips").where("status","==","requested").onSnapshot(function(s){
-    var a=s.docs.filter(function(d){var t=d.data();return(t.vt||"tuk")===me.vt&&(t.rejectedBy||[]).indexOf(me.uid)<0});
+    var a=s.docs.filter(function(d){var t=d.data();return(t.vt||"tuk")===me.vt&&(t.rejectedBy||[]).indexOf(me.uid)<0&&(t.smk!=="no"||!me.smoker)});
     $("list").innerHTML=!a.length?'<p class="n">مفيش طلبات دلوقتى. الصفحة بتتحدث لوحدها.</p>':a.map(function(d){var t=d.data();
       return'<div class="row">من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح من الراكب: <b>'+esc(t.offer)+' جنيه</b>':"")+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الرحلة</button></div>'}).join("");
   }));
@@ -222,15 +301,19 @@ function accept(id){
   var r=db.collection("trips").doc(id);
   db.runTransaction(function(tx){return tx.get(r).then(function(d){
     if(!d.exists||d.data().status!=="requested")throw new Error("taken");
-    tx.update(r,{status:"accepted",driverId:me.uid,driverName:me.name,driverPhone:me.phone,vehDesc:me.vehDesc||"",vt:me.vt});
-  })}).catch(function(){err("الرحلة دى اتاخدت بالفعل")});
+    tx.update(r,{status:"accepted",driverId:me.uid,driverName:me.name,driverPhone:me.phone,vehDesc:me.vehDesc||"",vehCode:me.vehCode||"",vehOwner:me.vehOwner||"",drvSmk:!!me.smoker,vt:me.vt});
+  })}).then(function(){goto("mine")}).catch(function(){err("الرحلة دى اتاخدت بالفعل")});
 }
 
 function adminScreen(){
-  show('<div class="card"><h2>سواقين فى انتظار الموافقة</h2><div id="list"></div></div><div class="card"><h2>📣 الشكاوى</h2><div id="cl"><p class="n">…</p></div></div><div class="card"><h2>💰 مستحقات التطبيق</h2><div id="fl"><p class="n">…</p></div></div>');
+  show(pg("drv",'<div class="card"><h2>سواقين فى انتظار الموافقة</h2><div id="list"></div></div>')
+  +pg("cmp",'<div class="card"><h2>📣 الشكاوى</h2><div id="cl"><p class="n">…</p></div></div>')
+  +pg("fee",'<div class="card"><h2>💰 مستحقات التطبيق</h2><div id="fl"><p class="n">…</p></div></div>')
+  +pg("me",meCard()));
+  pages([["drv","👥","السواقين"],["cmp","📣","الشكاوى"],["fee","💰","المستحقات"],["me","👤","حسابى"]]);
   subs.push(db.collection("users").where("role","==","driver").where("status","==","pending").onSnapshot(function(s){
     $("list").innerHTML=s.empty?'<p class="n">مفيش طلبات جديدة.</p>':s.docs.map(function(d){var u=d.data();
-      return'<div class="row">'+esc(u.name)+'<br>موبايل: '+esc(u.phone)+'<br>بطاقة: '+esc(u.nid)
+      return'<div class="row">'+esc(u.name)+'<br>موبايل: '+esc(u.phone)+'<br>بطاقة: '+esc(u.nid)+'<br>السن: '+esc(u.age||"?")+' سنة<br>'+(u.phoneVerified?'✅ الرقم متأكد برسالة':'⚠️ الرقم غير متأكد')+'<br>'+idimg(u.idFront)+idimg(u.idBack)
       +'<br><button class="b s" onclick="setUser(\''+d.id+'\',\'approved\')">موافقة</button><button class="b s r" onclick="setUser(\''+d.id+'\',\'rejected\')">رفض</button></div>'}).join("");
   }));
   subs.push(db.collection("complaints").onSnapshot(function(s){
