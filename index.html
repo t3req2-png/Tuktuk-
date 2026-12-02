@@ -146,7 +146,7 @@ function bookCard(){
   var m=new Date(Date.now()+864e5),mn=m.getFullYear()+"-"+("0"+(m.getMonth()+1)).slice(-2)+"-"+("0"+m.getDate()).slice(-2);
   return'<div class="hero"><div class="e">📅</div><h2>حجز مشوار</h2><p>احجز مشوارك قبلها بـ 24 ساعة على الأقل، والسواق بيشوف حجزك قبل ميعاده بساعة ويقبله.</p></div>'
   +'<div class="card"><h2>بيانات الحجز</h2>'+VSEL.replace('id="vt" onchange="vinfo()"','id="bvt"')
-  +'<input id="bpk" placeholder="مكان الانطلاق (اكتب العنوان بالتفصيل)"><input id="blm" placeholder="📍 علامة مميزة للمكان (شارع كذا / بجوار كذا)"><input id="bds" placeholder="رايح فين؟"><p class="n">🔁 نوع الرحلة</p><select id="brt" onchange="bwt()"><option value="one">➡️ ذهاب فقط</option><option value="round">🔁 ذهاب وعودة</option></select><div id="bwb" hidden><select id="bwy" onchange="bwt()"><option value="no">بدون انتظار</option><option value="yes">⏳ مع انتظار السواق</option></select><input id="bwm" type="tel" inputmode="numeric" placeholder="مدة الانتظار المتوقعة بالدقايق (اختيارى)" oninput="bwt()" hidden><p class="n" id="bwe"></p><p class="n">⏳ رسوم الانتظار فى الذهاب والعودة: أول 20 دقيقة مجانًا، وبعدها كل 10 دقايق بيتحسب 5 جنيه، وبتتحاسب مع السواق مباشرة.</p></div><p class="n">📅 اليوم والساعة</p><div class="two"><input id="bd" type="date" min="'+mn+'"><input id="bt" type="time"></div>'
+  +'<input id="bpk" placeholder="مكان الانطلاق (اكتب العنوان بالتفصيل)"><input id="blm" placeholder="📍 علامة مميزة للمكان (شارع كذا / بجوار كذا)"><input id="bds" placeholder="رايح فين؟"><p class="n">🔁 نوع الرحلة</p><div class="two"><button class="b" id="rt1" onclick="setRt(\'one\')">➡️ ذهاب فقط</button><button class="b off" id="rt2" onclick="setRt(\'round\')">🔁 ذهاب وعودة</button></div><input type="hidden" id="brt" value="one"><div id="bwb" hidden><div class="two"><button class="b" id="wy1" onclick="setWy(\'no\')">🚫 بدون انتظار</button><button class="b off" id="wy2" onclick="setWy(\'yes\')">⏳ مع انتظار السواق</button></div><input type="hidden" id="bwy" value="no"><input id="bwm" type="tel" inputmode="numeric" placeholder="مدة الانتظار المتوقعة بالدقايق (اختيارى)" oninput="bwt()" hidden><p class="n" id="bwe"></p><p class="n">⏳ رسوم الانتظار فى الذهاب والعودة: أول 20 دقيقة مجانًا، وبعدها كل 10 دقايق بيتحسب 5 جنيه، وبتتحاسب مع السواق مباشرة.</p></div><p class="n">📅 اليوم والساعة</p><div class="two"><input id="bd" type="date" min="'+mn+'"><input id="bt" type="time"></div>'
   +'<input id="bpr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="bsk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="bnt" placeholder="ملاحظة للسواق (اختيارى)">'
   +''+WAITN+'<button class="b" onclick="book()">تأكيد الحجز</button><p class="err" id="berr"></p><p class="n">⚠️ لازم تكون فى مكان الانطلاق فى الميعاد. السواق بيستنى 10 دقايق، وبعدها ممكن تتلغى الرحلة وتتسجل غرامة عدم حضور. تقدر تلغى الحجز من صفحة «رحلاتى»، والرجاء الإلغاء قبل عرض الحجز للسواقين بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص).</p></div>';
 }
@@ -161,7 +161,7 @@ function book(){
   if(v("blm"))t.lm=v("blm");
   if(t.rt==="round"&&$("bwy").value==="yes"){t.wt=true;var wm=Number(normPh(v("bwm")));if(wm>0)t.wm=wm}
   if(pr)t.offer=Number(pr);
-  db.collection("trips").add(t).then(function(){$("bpk").value=$("bds").value=$("bnt").value=$("bpr").value=$("blm").value=$("bwm").value="";$("brt").value="one";$("bwy").value="no";bwt();berr("");alert("تم تسجيل حجزك ✅ ميعاده: "+fmtT(w));goto("trips")}).catch(function(){berr("تعذر تسجيل الحجز")});
+  db.collection("trips").add(t).then(function(){$("bpk").value=$("bds").value=$("bnt").value=$("bpr").value=$("blm").value=$("bwm").value="";setWy("no");setRt("one");berr("");alert("تم تسجيل حجزك ✅ ميعاده: "+fmtT(w));goto("trips")}).catch(function(){berr("تعذر تسجيل الحجز")});
 }
 function drawBk(){
   var e=$("bk");if(!e)return;var n=Date.now();
@@ -199,6 +199,8 @@ function bkInfo(t){
   if(!t.rt)return"";
   return(t.lm?'<br>📍 علامة مميزة: '+esc(t.lm):"")+'<br>'+(t.rt==="round"?"🔁 ذهاب وعودة":"➡️ ذهاب فقط")+(t.rt==="round"?(t.wt?'<br>⏳ مع انتظار'+(t.wm?' (متوقع '+esc(t.wm)+' دقيقة)':"")+' — أول 20 دقيقة مجانًا، وبعدها 5 جنيه كل 10 دقايق':"<br>بدون انتظار"):"");
 }
+function setRt(x){$("brt").value=x;$("rt1").className="b"+(x==="one"?"":" off");$("rt2").className="b"+(x==="round"?"":" off");bwt()}
+function setWy(x){$("bwy").value=x;$("wy1").className="b"+(x==="no"?"":" off");$("wy2").className="b"+(x==="yes"?"":" off");bwt()}
 function bwt(){
   var r=$("brt").value==="round",w=r&&$("bwy").value==="yes";
   $("bwb").hidden=!r;$("bwm").hidden=!w;
