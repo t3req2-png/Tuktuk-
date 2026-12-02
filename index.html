@@ -146,7 +146,7 @@ function bookCard(){
   var m=new Date(Date.now()+864e5),mn=m.getFullYear()+"-"+("0"+(m.getMonth()+1)).slice(-2)+"-"+("0"+m.getDate()).slice(-2);
   return'<div class="hero"><div class="e">📅</div><h2>حجز مشوار</h2><p>احجز مشوارك قبلها بـ 24 ساعة على الأقل، والسواق بيشوف حجزك قبل ميعاده بساعة ويقبله.</p></div>'
   +'<div class="card"><h2>بيانات الحجز</h2>'+VSEL.replace('id="vt" onchange="vinfo()"','id="bvt"')
-  +'<input id="bpk" placeholder="مكان الانطلاق (اكتب العنوان بالتفصيل)"><input id="bds" placeholder="رايح فين؟"><p class="n">📅 اليوم والساعة</p><div class="two"><input id="bd" type="date" min="'+mn+'"><input id="bt" type="time"></div>'
+  +'<input id="bpk" placeholder="مكان الانطلاق (اكتب العنوان بالتفصيل)"><input id="blm" placeholder="📍 علامة مميزة للمكان (شارع كذا / بجوار كذا)"><input id="bds" placeholder="رايح فين؟"><p class="n">🔁 نوع الرحلة</p><select id="brt" onchange="bwt()"><option value="one">➡️ ذهاب فقط</option><option value="round">🔁 ذهاب وعودة</option></select><div id="bwb" hidden><select id="bwy" onchange="bwt()"><option value="no">بدون انتظار</option><option value="yes">⏳ مع انتظار السواق</option></select><input id="bwm" type="tel" inputmode="numeric" placeholder="مدة الانتظار المتوقعة بالدقايق (اختيارى)" oninput="bwt()" hidden><p class="n" id="bwe"></p><p class="n">⏳ رسوم الانتظار فى الذهاب والعودة: أول 20 دقيقة مجانًا، وبعدها كل 10 دقايق بيتحسب 5 جنيه، وبتتحاسب مع السواق مباشرة.</p></div><p class="n">📅 اليوم والساعة</p><div class="two"><input id="bd" type="date" min="'+mn+'"><input id="bt" type="time"></div>'
   +'<input id="bpr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="bsk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="bnt" placeholder="ملاحظة للسواق (اختيارى)">'
   +''+WAITN+'<button class="b" onclick="book()">تأكيد الحجز</button><p class="err" id="berr"></p><p class="n">⚠️ لازم تكون فى مكان الانطلاق فى الميعاد. السواق بيستنى 10 دقايق، وبعدها ممكن تتلغى الرحلة وتتسجل غرامة عدم حضور. تقدر تلغى الحجز من صفحة «رحلاتى»، والرجاء الإلغاء قبل عرض الحجز للسواقين بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص).</p></div>';
 }
@@ -157,17 +157,19 @@ function book(){
   var w=new Date(d+"T"+tt).getTime();
   if(isNaN(w))return berr("اليوم أو الساعة مش مكتوبين صح");
   if(w<Date.now()+864e5)return berr("الحجز لازم يكون قبل الميعاد بـ 24 ساعة على الأقل");
-  var t={riderId:me.uid,riderName:me.name,riderPhone:me.phone,pickup:pk,dest:ds,note:v("bnt"),vt:$("bvt").value,smk:$("bsk").value,status:"booked",sched:w,createdAt:ts()};
+  var t={riderId:me.uid,riderName:me.name,riderPhone:me.phone,pickup:pk,dest:ds,note:v("bnt"),vt:$("bvt").value,smk:$("bsk").value,status:"booked",sched:w,rt:$("brt").value,createdAt:ts()};
+  if(v("blm"))t.lm=v("blm");
+  if(t.rt==="round"&&$("bwy").value==="yes"){t.wt=true;var wm=Number(normPh(v("bwm")));if(wm>0)t.wm=wm}
   if(pr)t.offer=Number(pr);
-  db.collection("trips").add(t).then(function(){$("bpk").value=$("bds").value=$("bnt").value=$("bpr").value="";berr("");alert("تم تسجيل حجزك ✅ ميعاده: "+fmtT(w));goto("trips")}).catch(function(){berr("تعذر تسجيل الحجز")});
+  db.collection("trips").add(t).then(function(){$("bpk").value=$("bds").value=$("bnt").value=$("bpr").value=$("blm").value=$("bwm").value="";$("brt").value="one";$("bwy").value="no";bwt();berr("");alert("تم تسجيل حجزك ✅ ميعاده: "+fmtT(w));goto("trips")}).catch(function(){berr("تعذر تسجيل الحجز")});
 }
 function drawBk(){
   var e=$("bk");if(!e)return;var n=Date.now();
   var a=bks.filter(function(d){var t=d.data();return(t.vt||"tuk")===me.vt&&(t.rejectedBy||[]).indexOf(me.uid)<0&&(t.smk!=="no"||!me.smoker)&&t.sched-n<=36e5&&n-t.sched<36e5});
   e.innerHTML=a.length?a.map(function(d){var t=d.data();
-    return'<div class="row"><span class="tag">🗓 حجز</span> <b>'+fmtT(t.sched)+'</b><br>الراكب: '+esc(t.riderName)+' — 📞 <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح من الراكب: <b>'+esc(t.offer)+' جنيه</b>':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الحجز</button></div>'}).join(""):'<p class="n">مفيش حجوزات خلال الساعة الجاية. الحجز بيظهر لك قبل ميعاده بساعة.</p>';
+    return'<div class="row"><span class="tag">🗓 حجز</span> <b>'+fmtT(t.sched)+'</b><br>الراكب: '+esc(t.riderName)+' — 📞 <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)+bkInfo(t)+(t.offer?'<br>السعر المقترح من الراكب: <b>'+esc(t.offer)+' جنيه</b>':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الحجز</button></div>'}).join(""):'<p class="n">مفيش حجوزات خلال الساعة الجاية. الحجز بيظهر لك قبل ميعاده بساعة.</p>';
 }
-var WAITN='<p class="n">⏱ رسوم الانتظار: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع السواق مباشرة.</p>';
+var WAITN='<p class="n">⏱ رسوم الانتظار عند الانطلاق: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع السواق مباشرة.</p>';
 function rateBox(id){return'<div class="st"><b>⭐ قيّم الرحلة</b><div id="rs'+id+'" data-v="0" style="font-size:32px;direction:ltr">'+[1,2,3,4,5].map(function(i){return'<span onclick="setStar(\''+id+'\','+i+')" style="cursor:pointer;color:#cbd5e1">★</span>'}).join("")+'</div><input id="rc'+id+'" placeholder="تعليقك على السواق (اختيارى)"><button class="b s" onclick="sendRate(\''+id+'\')">إرسال التقييم</button></div>'}
 function setStar(id,n){var e=$("rs"+id);e.setAttribute("data-v",n);[].forEach.call(e.children,function(x,i){x.style.color=i<n?"#f59e0b":"#cbd5e1"})}
 function sendRate(id){
@@ -192,6 +194,16 @@ function keepTrip(id){db.collection("trips").doc(id).update({keepAt:Date.now()})
 function cancelTrip(id,sc){
   var m=sc&&Date.now()>sc-54e5?"الرجاء إلغاء الحجز قبل عرضه للسواقين بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص). الإلغاء دلوقتى بيضايق السواقين. متأكد إنك عايز تلغى؟":"تأكيد إلغاء الرحلة؟";
   if(confirm(m))setTrip(id,"cancelled");
+}
+function bkInfo(t){
+  if(!t.rt)return"";
+  return(t.lm?'<br>📍 علامة مميزة: '+esc(t.lm):"")+'<br>'+(t.rt==="round"?"🔁 ذهاب وعودة":"➡️ ذهاب فقط")+(t.rt==="round"?(t.wt?'<br>⏳ مع انتظار'+(t.wm?' (متوقع '+esc(t.wm)+' دقيقة)':"")+' — أول 20 دقيقة مجانًا، وبعدها 5 جنيه كل 10 دقايق':"<br>بدون انتظار"):"");
+}
+function bwt(){
+  var r=$("brt").value==="round",w=r&&$("bwy").value==="yes";
+  $("bwb").hidden=!r;$("bwm").hidden=!w;
+  var m=Number(normPh($("bwm").value))||0;
+  $("bwe").textContent=w&&m>20?"تقدير تقريبى لرسوم الانتظار: "+Math.ceil((m-20)/10)*5+" جنيه":"";
 }
 function loginScreen(){
   show(HERO+'<div class="card"><h2>تسجيل الدخول</h2><input id="em" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)"><div class="pw"><input id="pw" type="password" placeholder="كلمة السر (6 حروف أو أرقام أو أكتر)"><button type="button" class="eye" onclick="eye()" aria-label="إظهار كلمة السر">👁</button></div><button class="b" onclick="login()">دخول</button><button class="b y" onclick="signup()">إنشاء حساب جديد</button><p class="err" id="err"></p><p class="n">لو أول مرة، دوس إنشاء حساب جديد.</p></div>'+FEAT+NOTE);
@@ -304,7 +316,7 @@ function complain(){
 }
 
 function riderScreen(){
-  show(pg("home",'<div class="card"><h2>اطلب مشوار</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="pr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="sk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="nt" placeholder="ملاحظة للسواق (اختيارى)">'+WAITN+'<button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div>'+RIDER_TIPS)
+  show(pg("home",'<button class="b y" onclick="goto(\'book\')">📅 احجز مشوار لوقت تانى (قبلها بـ 24 ساعة)</button><div class="card"><h2>اطلب مشوار</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="pr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="sk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="nt" placeholder="ملاحظة للسواق (اختيارى)">'+WAITN+'<button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div>'+RIDER_TIPS)
   +pg("book",bookCard())
   +pg("trips",'<div class="card"><h2>رحلاتى</h2><div id="list"></div></div>')
   +pg("help",cmpBox())+pg("info",infoCard())
@@ -315,7 +327,7 @@ function riderScreen(){
     $("list").innerHTML=a.length?a.map(function(t){
       return'<div class="row"><span class="tag">'+stTag(t)+'</span> '+(VT[t.vt]||VT.tuk)+'<br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)
       +(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")
-      +(t.smk==="no"?'<br>🚭 طلبت سواق غير مدخن':"")+(t.sched?'<br>🗓 ميعاد الحجز: '+fmtT(t.sched):"")+(t.status==="booked"?'<br><span class="n">لو هتلغى، الرجاء الإلغاء قبل الميعاد بساعة ونص على الأقل.</span>':"")+(noDrv(t)?noDrvBox(t):"")+(t.noShow?'<br>⚠️ اتلغت لعدم حضورك — غرامة '+esc(t.noShowFee||5)+' جنيه':"")+((t.status==="accepted"||t.status==="done")?'<br>'+tlHtml(t):"")+(t.stage==="arrived"&&t.status==="accepted"?'<br><span class="n">⏱ السواق وصل. أول 10 دقايق انتظار مجانًا، وبعدها رسوم انتظار من 5 جنيه.</span>':"")+(t.stage==="arrived"&&t.status==="accepted"?(t.arrOk?'<br>✅ أكدت وصول السواق':arrBox(t.id)):"")+(t.status==="done"?(t.rating?'<br>⭐ تقييمك: '+t.rating+'/5':rateBox(t.id)):"")
+      +(t.smk==="no"?'<br>🚭 طلبت سواق غير مدخن':"")+(t.sched?'<br>🗓 ميعاد الحجز: '+fmtT(t.sched):"")+bkInfo(t)+(t.status==="booked"?'<br><span class="n">لو هتلغى، الرجاء الإلغاء قبل الميعاد بساعة ونص على الأقل.</span>':"")+(noDrv(t)?noDrvBox(t):"")+(t.noShow?'<br>⚠️ اتلغت لعدم حضورك — غرامة '+esc(t.noShowFee||5)+' جنيه':"")+((t.status==="accepted"||t.status==="done")?'<br>'+tlHtml(t):"")+(t.stage==="arrived"&&t.status==="accepted"?'<br><span class="n">⏱ السواق وصل. أول 10 دقايق انتظار مجانًا، وبعدها رسوم انتظار من 5 جنيه.</span>':"")+(t.stage==="arrived"&&t.status==="accepted"?(t.arrOk?'<br>✅ أكدت وصول السواق':arrBox(t.id)):"")+(t.status==="done"?(t.rating?'<br>⭐ تقييمك: '+t.rating+'/5':rateBox(t.id)):"")
       +(t.driverName?'<br>السواق: '+esc(t.driverName)+'<br>📞 كلّم السواق: <a href="tel:'+esc(t.driverPhone)+'">'+esc(t.driverPhone)+'</a>':"")
       +(t.status==="accepted"?'<br>المركبة: '+esc(t.vehDesc||"")+'<br>كود المركبة: '+esc(t.vehCode||"-")+'<br>صاحب المركبة: '+esc(t.vehOwner||"-")+'<br>'+(t.drvSmk?"🚬 السواق مدخن":"🚭 السواق غير مدخن")+(t.riderOk?'<br>✅ وافقت على المركبة':'<br><span class="n">المركبة دى مناسبة للرحلة؟</span><br><button class="b s" onclick="vehOk(\''+t.id+'\',true)">مناسبة ✅</button><button class="b s r" onclick="vehOk(\''+t.id+'\',false)">مش مناسبة ❌</button>'):"")
       +(t.status==="accepted"?'<br><button class="b s y" onclick="late(\''+t.id+'\')">⚠️ السواق اتأخر / مش جاى</button>':"")+((t.status==="booked"||t.status==="requested"||(t.status==="accepted"&&t.stage!=="started"))?'<br><button class="b s r" onclick="cancelTrip(\''+t.id+'\','+(t.sched||0)+')">إلغاء</button>':"")+'</div>';
@@ -415,7 +427,7 @@ function driverScreen(){
     $("mine").innerHTML=s.empty?'<p class="n">مفيش رحلة حالياً.</p>':s.docs.map(function(d){var t=d.data(),g=t.stage||"",i=d.id;
       return'<div class="row"><b>مراحل الرحلة</b>'+tlHtml(t)
       +'<div class="st">'+(g==="started"?"الحالة: الرحلة جارية — اتجه للوجهة واضغط إنهاء الرحلة عند الوصول.":g==="arrived"?(t.arrOk?"الحالة: الراكب أكد وصولك ✅ — اضغط بدء الرحلة لما يركب.":"الحالة: فى انتظار الراكب يأكد وصولك (نعم) — بعدها بيتفعل بدء الرحلة."):(t.arrNo?"⚠️ الراكب بلّغ إنك لسه ماوصلتش. اضغط وصلت لما توصل فعلًا. ":"")+"الحالة: فى الطريق لنقطة الانطلاق — اتجه للراكب واضغط وصلت.")+'</div>'
-      +(t.sched?'🗓 ميعاد الحجز: <b>'+fmtT(t.sched)+'</b><br>':"")+'الراكب: '+esc(t.riderName)+'<br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")
+      +(t.sched?'🗓 ميعاد الحجز: <b>'+fmtT(t.sched)+'</b><br>':"")+'الراكب: '+esc(t.riderName)+'<br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+bkInfo(t)+(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")
       +'<br>'+(t.riderOk?'✅ الراكب وافق على المركبة':'⏳ فى انتظار موافقة الراكب على المركبة')+'<br><span class="n">📞 الراكب هيتواصل معاك على رقمك. التزم بالرحلة: رفضها بعد القبول يعرضك للحظر.</span>'
       +'<div class="st"><b>إجراءات الرحلة (سريعة)</b><div class="ab" style="margin-top:8px"><button class="b" '+(g?"disabled":"")+' onclick="stg(\''+i+'\',\'arrived\')">وصلت لمكان الراكب</button><button class="b y" '+(g==="arrived"&&t.arrOk?"":"disabled")+' onclick="stg(\''+i+'\',\'started\')">بدء الرحلة</button><button class="b r" id="ns" disabled onclick="noShow(\''+i+'\')">الراكب لم يحضر</button><button class="b" style="background:#2e9d4f" '+(g==="started"?"":"disabled")+' onclick="setTrip(\''+i+'\',\'done\')">إنهاء الرحلة</button></div></div>'
       +(g==="arrived"?'<div class="st" id="wt"'+(t.arrOk?' data-ok="1"':"")+' data-t="'+(t.arrivedAt?t.arrivedAt.seconds:Math.floor(Date.now()/1000))+'">⏱ مهلة انتظار الراكب (10 دقايق)</div><p class="n">لو الراكب لم يحضر بعد المهلة، دوس الراكب لم يحضر وهيتسجل عليه غرامة 5 جنيه.</p>':"")
