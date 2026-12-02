@@ -72,7 +72,7 @@ firebase.initializeApp({
 });
 var auth=firebase.auth(), db=firebase.firestore(), ts=firebase.firestore.FieldValue.serverTimestamp;
 var $=function(i){return document.getElementById(i)}, me=null, subs=[], conf=null, rv=null, role0="rider", pos=null;
-var PL=[],tm=null,bks=[],tb=null;
+var PL=[],tm=null,bks=[],tb=null,rtl=null,rts=null;
 var ST={booked:"🗓 حجز مسجل",requested:"فى انتظار سواق",accepted:"السواق فى الطريق",done:"تمت الرحلة",cancelled:"ملغية"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function v(i){return $(i).value.trim()}
@@ -107,7 +107,7 @@ auth.onAuthStateChanged(function(u){
 
 var HERO='<div class="hero"><div class="e">🛺🏍🛻</div><h2>خدمة أهالى كفر صقر</h2><p>من أهل البلد لأهل البلد 💚<br>مشوارك أسهل وأأمن، وسواقينا ناس معروفين وإدارة بتراجع بياناتهم. نورتونا، ويارب نكون دايمًا فى خدمتكم.</p></div>';
 var FEAT='<div class="card"><div class="sh"><div class="c"><b>✅</b>سواقين بتراجعهم الإدارة</div><div class="c"><b>📞</b>كلّم السواق مباشرة</div><div class="c"><b>🚭</b>اختار سواق غير مدخن</div><div class="c"><b>📣</b>شكاوى بتتراجع بجد</div></div></div>';
-var RR=["بياناتى (الاسم ورقم الموبايل ورقم البطاقة) صحيحة، لأنها بتظهر للإدارة وبتتستخدم لو حصلت أى مشكلة.","لازم أكون فى مكان الانطلاق وقت الرحلة. السواق بيستنانى 3 دقايق بس، ولو مجيتش ممكن تتلغى الرحلة وتتسجل عليا غرامة عدم حضور 5 جنيه.","أراجع المركبة (الكود واسم صاحبها) قبل ما أركب، ولو مش مناسبة أدوس مش مناسبة.","أتفق على السعر مع السواق قبل الركوب، والأجرة بتتحاسب معاه مباشرة والتطبيق مش طرف فيها.","أحترم السواق ومركبته. ممنوع أى ألفاظ أو إساءة أو تهديد، وأى بلاغ موثق ممكن يوقف حسابى.","ألتزم بعدد الركاب المسموح فى المركبة، وأى مشكلة أبلغ عنها من صفحة الشكاوى بدل ما أتخانق مع السواق.","رسوم الانتظار: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع السواق مباشرة.","فى الطوارئ: الشرطة 122 — الإسعاف 123."];
+var RR=["بياناتى (الاسم ورقم الموبايل ورقم البطاقة) صحيحة، لأنها بتظهر للإدارة وبتتستخدم لو حصلت أى مشكلة.","لازم أكون فى مكان الانطلاق وقت الرحلة. السواق بيستنانى 10 دقايق بس، ولو مجيتش ممكن تتلغى الرحلة وتتسجل عليا غرامة عدم حضور 5 جنيه.","أراجع المركبة (الكود واسم صاحبها) قبل ما أركب، ولو مش مناسبة أدوس مش مناسبة.","أتفق على السعر مع السواق قبل الركوب، والأجرة بتتحاسب معاه مباشرة والتطبيق مش طرف فيها.","أحترم السواق ومركبته. ممنوع أى ألفاظ أو إساءة أو تهديد، وأى بلاغ موثق ممكن يوقف حسابى.","ألتزم بعدد الركاب المسموح فى المركبة، وأى مشكلة أبلغ عنها من صفحة الشكاوى بدل ما أتخانق مع السواق.","رسوم الانتظار: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع السواق مباشرة.","الرجاء كتابة رقم موبايلى الصحيح، لأن التواصل مع السواق بيتم عليه.","دى خدمة لأهل بلد واحدة، وهحافظ على الاحترام والالتزام مع السواق. إحنا كلنا من بلد واحدة.","فى الطوارئ: الشرطة 122 — الإسعاف 123."];
 function rrBox(){return'<div class="st"><b>📜 تعليمات الراكب — اقراها قبل التسجيل</b><ol style="padding-right:20px;margin:6px 0 0">'+RR.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ol></div><label class="n" style="display:block"><input type="checkbox" id="rgr" style="width:auto"> قرأت التعليمات وموافق عليها</label>'}
 function drawer(){
   var d=$("dw");
@@ -128,18 +128,18 @@ function stg(id,s){var u={stage:s};u[s==="arrived"?"arrivedAt":"startedAt"]=ts()
 function noShow(id){
   if(!confirm("تأكيد إن الراكب لم يحضر؟ الرحلة هتتلغى وهيتسجل على الراكب غرامة 5 جنيه."))return;
   var r=db.collection("trips").doc(id);
-  r.get().then(function(d){var a=d.data().arrivedAt;if(!a||Date.now()/1000-a.seconds<180)throw 0;return r.update({status:"cancelled",noShow:true,noShowFee:5})}).catch(function(){alert("لازم تستنى 3 دقايق بعد وصولك قبل ما تدوس الراكب لم يحضر")});
+  r.get().then(function(d){var a=d.data().arrivedAt;if(!a||Date.now()/1000-a.seconds<600)throw 0;return r.update({status:"cancelled",noShow:true,noShowFee:5})}).catch(function(){alert("لازم تستنى 10 دقايق بعد وصولك قبل ما تدوس الراكب لم يحضر")});
 }
 function tick(){
   var w=$("wt"),b=$("ns");if(!w){clearInterval(tm);return}
-  var r=180-(Math.floor(Date.now()/1000)-Number(w.getAttribute("data-t")));
-  if(r>0){var m=Math.floor(r/60),x=r%60;w.textContent="⏱ مهلة انتظار الراكب (3 دقايق) — انتظر "+(m<10?"0":"")+m+":"+(x<10?"0":"")+x+" قبل زر الراكب لم يحضر";if(b)b.disabled=true}
-  else{w.textContent="⏱ انتهت مهلة الانتظار. لو الراكب لسه ماجاش تقدر تدوس الراكب لم يحضر.";if(b)b.disabled=false}
+  var r=600-(Math.floor(Date.now()/1000)-Number(w.getAttribute("data-t")));
+  if(r>0){var m=Math.floor(r/60),x=r%60;w.textContent="⏱ مهلة انتظار الراكب (10 دقايق) — انتظر "+(m<10?"0":"")+m+":"+(x<10?"0":"")+x+" قبل زر الراكب لم يحضر";if(b)b.disabled=true}
+  else{w.textContent="⏱ انتهت مهلة الانتظار. لو الراكب لسه ماجاش تقدر تدوس الراكب لم يحضر.";if(b)b.disabled=w.getAttribute("data-ok")==="1"}
 }
 function infoCard(){return'<div class="hero"><div class="e">🛺🏍🛻</div><h2>خدمة أهالى كفر صقر</h2><p>من أهل البلد لأهل البلد 💚</p></div>'
   +'<div class="card"><h2>إزاى التطبيق بيشتغل؟</h2><ol class="n" style="padding-right:20px;margin:0"><li>الراكب يطلب مشوار ويكتب مكانه ووجهته (وممكن يقترح سعر).</li><li>السواق اللى مركبته مناسبة يقبل الطلب ويروح لمكان الراكب.</li><li>الراكب يراجع بيانات المركبة ويكلّم السواق لو محتاج.</li><li>السواق يدوس وصلت، ثم بدء الرحلة، ثم إنهاء الرحلة.</li><li>الأجرة بتتحاسب مباشرة مع السواق.</li><li>تقدر تحجز مشوار قبلها بـ 24 ساعة على الأقل من صفحة «حجز».</li></ol></div>'
   +'<div class="card"><h2>المركبات المتاحة</h2><div class="sh"><div class="c"><b>🛺</b>توكتوك<br>لحد 3 ركاب</div><div class="c"><b>🏍</b>موتوسيكل<br>راكب واحد</div><div class="c"><b>🛻</b>تروسيكل<br>مشاوير وحمولات خفيفة</div></div></div>'
-  +'<div class="card"><h2>🛡 نصايح أمان</h2><ul class="n" style="padding-right:18px;margin:0"><li>راجع كود المركبة واسم صاحبها قبل ما تركب.</li><li>اتفق على السعر قبل بداية الرحلة.</li><li>رسوم الانتظار بتبدأ من 5 جنيه بعد أول 10 دقايق.</li><li>الموتوسيكل: الخوذة واجبة للسواق والراكب.</li><li>أى مشكلة؟ ابعت شكوى من صفحة الشكاوى والإدارة هتراجعها.</li><li>الطوارئ: الشرطة 122 — الإسعاف 123.</li></ul></div>'}
+  +NOTE+'<div class="card"><h2>🛡 نصايح أمان</h2><ul class="n" style="padding-right:18px;margin:0"><li>راجع كود المركبة واسم صاحبها قبل ما تركب.</li><li>اتفق على السعر قبل بداية الرحلة.</li><li>رسوم الانتظار بتبدأ من 5 جنيه بعد أول 10 دقايق.</li><li>الموتوسيكل: الخوذة واجبة للسواق والراكب.</li><li>أى مشكلة؟ ابعت شكوى من صفحة الشكاوى والإدارة هتراجعها.</li><li>الطوارئ: الشرطة 122 — الإسعاف 123.</li></ul></div>'}
 function fmtT(ms){return new Date(ms).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}
 function berr(t){var e=$("berr");if(e)e.textContent=t}
 function bookCard(){
@@ -148,7 +148,7 @@ function bookCard(){
   +'<div class="card"><h2>بيانات الحجز</h2>'+VSEL.replace('id="vt" onchange="vinfo()"','id="bvt"')
   +'<input id="bpk" placeholder="مكان الانطلاق (اكتب العنوان بالتفصيل)"><input id="bds" placeholder="رايح فين؟"><p class="n">📅 اليوم والساعة</p><div class="two"><input id="bd" type="date" min="'+mn+'"><input id="bt" type="time"></div>'
   +'<input id="bpr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="bsk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="bnt" placeholder="ملاحظة للسواق (اختيارى)">'
-  +''+WAITN+'<button class="b" onclick="book()">تأكيد الحجز</button><p class="err" id="berr"></p><p class="n">⚠️ لازم تكون فى مكان الانطلاق فى الميعاد. السواق بيستنى 3 دقايق، وبعدها ممكن تتلغى الرحلة وتتسجل غرامة عدم حضور. تقدر تلغى الحجز من صفحة «رحلاتى».</p></div>';
+  +''+WAITN+'<button class="b" onclick="book()">تأكيد الحجز</button><p class="err" id="berr"></p><p class="n">⚠️ لازم تكون فى مكان الانطلاق فى الميعاد. السواق بيستنى 10 دقايق، وبعدها ممكن تتلغى الرحلة وتتسجل غرامة عدم حضور. تقدر تلغى الحجز من صفحة «رحلاتى»، والرجاء الإلغاء قبل عرض الحجز للسواقين بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص).</p></div>';
 }
 function book(){
   var pk=v("bpk"),ds=v("bds"),d=$("bd").value,tt=$("bt").value,pr=normPh(v("bpr"));
@@ -175,8 +175,26 @@ function sendRate(id){
   if(!n)return alert("اختار عدد النجوم الأول");
   db.collection("trips").doc(id).update({rating:n,ratingNote:$("rc"+id).value.trim()}).then(function(){alert("شكرًا على تقييمك 🌟")}).catch(function(){alert("تعذر إرسال التقييم، حاول تانى")});
 }
+var NOTE='<div class="st">🤝 دى خدمة لأهل بلد واحدة، فالرجاء المحافظة على الاحترام والالتزام بين الراكب والسواق. إحنا كلنا من بلد واحدة.<br>📱 الرجاء كتابة رقم الموبايل الصحيح (للراكب والسواق) لأن التواصل بينكم بيتم عليه.</div>';
+function arrBox(id){return'<div class="st"><b>🛺 هل وصل السواق؟</b><br>السواق داس إنه وصل لمكانك.<div class="two" style="margin-top:8px"><button class="b" onclick="arr(\''+id+'\',true)">✅ نعم، وصل</button><button class="b r" onclick="arr(\''+id+'\',false)">❌ لا، لسه</button></div></div>'}
+function arr(id,ok){
+  var u=ok?{arrOk:true}:{stage:FV.delete(),arrivedAt:FV.delete(),arrNo:FV.increment(1)};
+  db.collection("trips").doc(id).update(u).catch(function(){alert("تعذر التحديث، حاول تانى")});
+}
+function noDrv(t){
+  var n=Date.now(),c=t.createdAt?t.createdAt.seconds*1000:n,k=t.keepAt||0;
+  if(t.status==="requested")return n-Math.max(c,k)>3e5;
+  if(t.status==="booked")return n>=t.sched-18e5&&n-k>6e5;
+  return false;
+}
+function noDrvBox(t){return'<div class="st"><b>لسه مفيش سواق قبل رحلتك 😔</b><br>تحب تكمل وننتظر سواق، ولا تلغى؟<div class="two" style="margin-top:8px"><button class="b" onclick="keepTrip(\''+t.id+'\')">✅ استمرار</button><button class="b r" onclick="setTrip(\''+t.id+'\',\'cancelled\')">❌ إلغاء</button></div></div>'}
+function keepTrip(id){db.collection("trips").doc(id).update({keepAt:Date.now()}).catch(function(){alert("تعذر التحديث، حاول تانى")})}
+function cancelTrip(id,sc){
+  var m=sc&&Date.now()>sc-54e5?"الرجاء إلغاء الحجز قبل عرضه للسواقين بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص). الإلغاء دلوقتى بيضايق السواقين. متأكد إنك عايز تلغى؟":"تأكيد إلغاء الرحلة؟";
+  if(confirm(m))setTrip(id,"cancelled");
+}
 function loginScreen(){
-  show(HERO+'<div class="card"><h2>تسجيل الدخول</h2><input id="em" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)"><div class="pw"><input id="pw" type="password" placeholder="كلمة السر (6 حروف أو أرقام أو أكتر)"><button type="button" class="eye" onclick="eye()" aria-label="إظهار كلمة السر">👁</button></div><button class="b" onclick="login()">دخول</button><button class="b y" onclick="signup()">إنشاء حساب جديد</button><p class="err" id="err"></p><p class="n">لو أول مرة، دوس إنشاء حساب جديد.</p></div>'+FEAT);
+  show(HERO+'<div class="card"><h2>تسجيل الدخول</h2><input id="em" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)"><div class="pw"><input id="pw" type="password" placeholder="كلمة السر (6 حروف أو أرقام أو أكتر)"><button type="button" class="eye" onclick="eye()" aria-label="إظهار كلمة السر">👁</button></div><button class="b" onclick="login()">دخول</button><button class="b y" onclick="signup()">إنشاء حساب جديد</button><p class="err" id="err"></p><p class="n">لو أول مرة، دوس إنشاء حساب جديد.</p></div>'+FEAT+NOTE);
 }
 function aerr(e){
   var m={"auth/invalid-email":"رقم الموبايل مش مكتوب صح","auth/weak-password":"كلمة السر لازم 6 حروف أو أرقام أو أكتر","auth/email-already-in-use":"الرقم ده مسجّل قبل كده، دوس دخول","auth/invalid-credential":"رقم الموبايل أو كلمة السر غلط","auth/wrong-password":"رقم الموبايل أو كلمة السر غلط","auth/user-not-found":"مفيش حساب بالرقم ده، دوس إنشاء حساب جديد","auth/too-many-requests":"محاولات كتير، جرّب بعد شوية","auth/operation-not-allowed":"تسجيل الدخول مش مفعّل فى Firebase"};
@@ -204,7 +222,7 @@ function regScreen(u){
   show('<div class="card"><h2>بيانات التسجيل</h2><div class="two"><button class="b" id="r1" onclick="setRole(\'rider\')">راكب</button><button class="b off" id="r2" onclick="setRole(\'driver\')">سواق</button></div>'
   +'<input id="nm" placeholder="الاسم بالكامل"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)" value="'+esc((u.email||"").split("@")[0])+'" readonly><input id="nid" type="tel" inputmode="numeric" maxlength="14" placeholder="رقم البطاقة (14 رقم)">'
   +'<p class="n" id="nidn" hidden>⚠️ اكتب رقمك القومى صح بالظبط، لأن الإدارة هتراجعه مع بياناتك، ولو غلط أو مش مطابق للبطاقة هيترفض طلبك.</p><div id="dx" hidden><p class="n">📷 الصورة الشخصية للسائق (تظهر للإدارة للمراجعة فقط)</p><input id="personalPhotoFile" type="file" accept="image/*" onchange="pickPersonalPhoto(this)"><img id="personalPhotoPreview" class="pv" hidden></div>'
-  +'<div id="rx">'+rrBox()+'</div><p class="n" id="hint">الراكب بيتفعّل على طول.</p><button class="b y" onclick="register()">تسجيل</button><p class="err" id="err"></p></div>');
+  +NOTE+'<div id="rx">'+rrBox()+'</div><p class="n" id="hint">الراكب بيتفعّل على طول.</p><button class="b y" onclick="register()">تسجيل</button><p class="err" id="err"></p></div>');
   role0="rider";
   if(personalPhoto){$("personalPhotoPreview").src=personalPhoto;$("personalPhotoPreview").hidden=false}
 }
@@ -292,17 +310,20 @@ function riderScreen(){
   +pg("help",cmpBox())+pg("info",infoCard())
   +pg("me",meCard()));
   pages([["home","🛺","اطلب"],["book","📅","حجز"],["trips","🧾","رحلاتى"],["help","📣","شكاوى"],["me","👤","حسابى"]]);
-  subs.push(db.collection("trips").where("riderId","==",me.uid).onSnapshot(function(s){
+  subs.push(db.collection("trips").where("riderId","==",me.uid).onSnapshot(rtl=function(s){rts=s;
     var a=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return(y.createdAt?y.createdAt.seconds:9e9)-(x.createdAt?x.createdAt.seconds:9e9)}).slice(0,6);
     $("list").innerHTML=a.length?a.map(function(t){
       return'<div class="row"><span class="tag">'+stTag(t)+'</span> '+(VT[t.vt]||VT.tuk)+'<br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)
       +(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")
-      +(t.smk==="no"?'<br>🚭 طلبت سواق غير مدخن':"")+(t.sched?'<br>🗓 ميعاد الحجز: '+fmtT(t.sched):"")+(t.noShow?'<br>⚠️ اتلغت لعدم حضورك — غرامة '+esc(t.noShowFee||5)+' جنيه':"")+((t.status==="accepted"||t.status==="done")?'<br>'+tlHtml(t):"")+(t.stage==="arrived"&&t.status==="accepted"?'<br><span class="n">⏱ السواق وصل. أول 10 دقايق انتظار مجانًا، وبعدها رسوم انتظار من 5 جنيه.</span>':"")+(t.status==="done"?(t.rating?'<br>⭐ تقييمك: '+t.rating+'/5':rateBox(t.id)):"")
+      +(t.smk==="no"?'<br>🚭 طلبت سواق غير مدخن':"")+(t.sched?'<br>🗓 ميعاد الحجز: '+fmtT(t.sched):"")+(t.status==="booked"?'<br><span class="n">لو هتلغى، الرجاء الإلغاء قبل الميعاد بساعة ونص على الأقل.</span>':"")+(noDrv(t)?noDrvBox(t):"")+(t.noShow?'<br>⚠️ اتلغت لعدم حضورك — غرامة '+esc(t.noShowFee||5)+' جنيه':"")+((t.status==="accepted"||t.status==="done")?'<br>'+tlHtml(t):"")+(t.stage==="arrived"&&t.status==="accepted"?'<br><span class="n">⏱ السواق وصل. أول 10 دقايق انتظار مجانًا، وبعدها رسوم انتظار من 5 جنيه.</span>':"")+(t.stage==="arrived"&&t.status==="accepted"?(t.arrOk?'<br>✅ أكدت وصول السواق':arrBox(t.id)):"")+(t.status==="done"?(t.rating?'<br>⭐ تقييمك: '+t.rating+'/5':rateBox(t.id)):"")
       +(t.driverName?'<br>السواق: '+esc(t.driverName)+'<br>📞 كلّم السواق: <a href="tel:'+esc(t.driverPhone)+'">'+esc(t.driverPhone)+'</a>':"")
       +(t.status==="accepted"?'<br>المركبة: '+esc(t.vehDesc||"")+'<br>كود المركبة: '+esc(t.vehCode||"-")+'<br>صاحب المركبة: '+esc(t.vehOwner||"-")+'<br>'+(t.drvSmk?"🚬 السواق مدخن":"🚭 السواق غير مدخن")+(t.riderOk?'<br>✅ وافقت على المركبة':'<br><span class="n">المركبة دى مناسبة للرحلة؟</span><br><button class="b s" onclick="vehOk(\''+t.id+'\',true)">مناسبة ✅</button><button class="b s r" onclick="vehOk(\''+t.id+'\',false)">مش مناسبة ❌</button>'):"")
-      +(t.status==="accepted"?'<br><button class="b s y" onclick="late(\''+t.id+'\')">⚠️ السواق اتأخر / مش جاى</button>':"")+((t.status==="booked"||t.status==="requested"||(t.status==="accepted"&&t.stage!=="started"))?'<br><button class="b s r" onclick="setTrip(\''+t.id+'\',\'cancelled\')">إلغاء</button>':"")+'</div>';
+      +(t.status==="accepted"?'<br><button class="b s y" onclick="late(\''+t.id+'\')">⚠️ السواق اتأخر / مش جاى</button>':"")+((t.status==="booked"||t.status==="requested"||(t.status==="accepted"&&t.stage!=="started"))?'<br><button class="b s r" onclick="cancelTrip(\''+t.id+'\','+(t.sched||0)+')">إلغاء</button>':"")+'</div>';
     }).join(""):'<p class="n">لسه مفيش رحلات. اطلب أول رحلة.</p>';
+    var nd=a.some(function(t){return(t.status==="accepted"&&t.stage==="arrived"&&!t.arrOk)||noDrv(t)}),tb2=$("t_trips");
+    if(tb2)tb2.firstChild.textContent=nd?"🔴":"🧾";
   }));
+  clearInterval(tb);tb=setInterval(function(){if(rts)rtl(rts)},30000);subs.push(function(){clearInterval(tb)});
 }
 function vehOk(id,ok){
   var r=db.collection("trips").doc(id);
@@ -323,11 +344,14 @@ function request(){
 }
 function setTrip(id,s){var u={status:s};if(s==="done")u.fee=1;db.collection("trips").doc(id).update(u)}
 
-var RV=2;
+var RV=3;
 var RULES=[
 "أنا عمرى 18 سنة أو أكتر، وبياناتى ورقمى القومى وبيانات مركبتى كلها صحيحة وبتخصنى. أى تزوير أو بيانات مضروبة = حظر نهائى، وممكن يتبلّغ للجهات المختصة.",
 "الرقم القومى اللى سجلته لازم يكون صحيح ومطابق لبطاقتى، لأن الإدارة بتراجعه قبل تفعيل حسابى. رقم غلط أو مش مطابق = رفض الطلب أو حظر الحساب.",
-"لما أوصل لمكان الراكب أستناه 3 دقايق، ولو مجاش أدوس زر الراكب لم يحضر. ممنوع أدوسه قبل ما المدة تخلص أو أدّعى عدم حضور الراكب كذب.",
+"الرجاء كتابة رقم موبايلى الصحيح والشغال، لأن الراكب والإدارة بيتواصلوا معايا عليه.",
+"دى خدمة لأهل بلد واحدة، فألتزم بالاحترام والالتزام مع كل الركاب. إحنا كلنا من بلد واحدة.",
+"ممنوع أدوس وصلت قبل ما أوصل فعلًا لمكان الراكب. الراكب بيأكد وصولى، ولو بلّغ إنى لسه ماوصلتش بتتلغى وصلتى، والتكرار ممكن يعرّضنى للحظر.",
+"لما أوصل لمكان الراكب أستناه 10 دقايق، ولو مجاش أدوس زر الراكب لم يحضر. ممنوع أدوسه قبل ما المدة تخلص أو أدّعى عدم حضور الراكب كذب.",
 "أنا وصاحب المركبة المسؤولين وحدنا عن استخراج وتجديد كل التراخيص والتصاريح المطلوبة قانونًا لتشغيل المركبة ونقل الركاب (حسب قرارات المحافظة والمرور)، وعن أى مخالفات أو غرامات أو ضبط للمركبة.",
 "لما أقبل رحلة لازم أنفّذها. لو رفضت أو تراجعت عن رحلة وافقت عليها من غير عذر قهرى، حسابى يتحظر من التطبيق.",
 "أوصل لمكان الراكب فى الوقت المناسب. التأخير المتكرر أو الشكاوى الموثقة ممكن توقف حسابى أو تحظره.",
@@ -390,11 +414,11 @@ function driverScreen(){
     clearInterval(tm);
     $("mine").innerHTML=s.empty?'<p class="n">مفيش رحلة حالياً.</p>':s.docs.map(function(d){var t=d.data(),g=t.stage||"",i=d.id;
       return'<div class="row"><b>مراحل الرحلة</b>'+tlHtml(t)
-      +'<div class="st">'+(g==="started"?"الحالة: الرحلة جارية — اتجه للوجهة واضغط إنهاء الرحلة عند الوصول.":g==="arrived"?"الحالة: وصلت لمكان الراكب — اضغط بدء الرحلة لما يركب.":"الحالة: فى الطريق لنقطة الانطلاق — اتجه للراكب واضغط وصلت.")+'</div>'
+      +'<div class="st">'+(g==="started"?"الحالة: الرحلة جارية — اتجه للوجهة واضغط إنهاء الرحلة عند الوصول.":g==="arrived"?(t.arrOk?"الحالة: الراكب أكد وصولك ✅ — اضغط بدء الرحلة لما يركب.":"الحالة: فى انتظار الراكب يأكد وصولك (نعم) — بعدها بيتفعل بدء الرحلة."):(t.arrNo?"⚠️ الراكب بلّغ إنك لسه ماوصلتش. اضغط وصلت لما توصل فعلًا. ":"")+"الحالة: فى الطريق لنقطة الانطلاق — اتجه للراكب واضغط وصلت.")+'</div>'
       +(t.sched?'🗓 ميعاد الحجز: <b>'+fmtT(t.sched)+'</b><br>':"")+'الراكب: '+esc(t.riderName)+'<br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")
       +'<br>'+(t.riderOk?'✅ الراكب وافق على المركبة':'⏳ فى انتظار موافقة الراكب على المركبة')+'<br><span class="n">📞 الراكب هيتواصل معاك على رقمك. التزم بالرحلة: رفضها بعد القبول يعرضك للحظر.</span>'
-      +'<div class="st"><b>إجراءات الرحلة (سريعة)</b><div class="ab" style="margin-top:8px"><button class="b" '+(g?"disabled":"")+' onclick="stg(\''+i+'\',\'arrived\')">وصلت لمكان الراكب</button><button class="b y" '+(g==="arrived"?"":"disabled")+' onclick="stg(\''+i+'\',\'started\')">بدء الرحلة</button><button class="b r" id="ns" disabled onclick="noShow(\''+i+'\')">الراكب لم يحضر</button><button class="b" style="background:#2e9d4f" '+(g==="started"?"":"disabled")+' onclick="setTrip(\''+i+'\',\'done\')">إنهاء الرحلة</button></div></div>'
-      +(g==="arrived"?'<div class="st" id="wt" data-t="'+(t.arrivedAt?t.arrivedAt.seconds:Math.floor(Date.now()/1000))+'">⏱ مهلة انتظار الراكب (3 دقايق)</div><p class="n">لو الراكب لم يحضر بعد المهلة، دوس الراكب لم يحضر وهيتسجل عليه غرامة 5 جنيه.</p>':"")
+      +'<div class="st"><b>إجراءات الرحلة (سريعة)</b><div class="ab" style="margin-top:8px"><button class="b" '+(g?"disabled":"")+' onclick="stg(\''+i+'\',\'arrived\')">وصلت لمكان الراكب</button><button class="b y" '+(g==="arrived"&&t.arrOk?"":"disabled")+' onclick="stg(\''+i+'\',\'started\')">بدء الرحلة</button><button class="b r" id="ns" disabled onclick="noShow(\''+i+'\')">الراكب لم يحضر</button><button class="b" style="background:#2e9d4f" '+(g==="started"?"":"disabled")+' onclick="setTrip(\''+i+'\',\'done\')">إنهاء الرحلة</button></div></div>'
+      +(g==="arrived"?'<div class="st" id="wt"'+(t.arrOk?' data-ok="1"':"")+' data-t="'+(t.arrivedAt?t.arrivedAt.seconds:Math.floor(Date.now()/1000))+'">⏱ مهلة انتظار الراكب (10 دقايق)</div><p class="n">لو الراكب لم يحضر بعد المهلة، دوس الراكب لم يحضر وهيتسجل عليه غرامة 5 جنيه.</p>':"")
       +'<button class="b s" onclick="goto(\'help\')">🎧 الدعم والشكاوى</button></div>'}).join("");
     if($("wt")){tm=setInterval(tick,1000);tick()}
   }));
