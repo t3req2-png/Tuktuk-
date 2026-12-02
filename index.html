@@ -48,10 +48,12 @@ nav button.on{color:var(--pri);font-weight:700}
 .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab button{margin:0}.b:disabled{background:#cfd6e2;color:#7b8798;cursor:not-allowed}
 .sh{display:flex;gap:8px;flex-wrap:wrap}.sh .c{flex:1;min-width:45%;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:13px;text-align:center;line-height:1.7}.sh .c b{display:block;font-size:26px}
 #dw{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}#dw aside{position:absolute;top:0;right:0;bottom:0;width:78%;max-width:300px;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 14px 14px;overflow:auto}#dw aside button{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--bd);padding:14px 4px;font-size:16px;color:var(--tx)}
+#lb{position:sticky;top:0;z-index:6;background:var(--acc);color:#14213d;text-align:center;font-size:13px;font-weight:700;line-height:1.6;margin:0 -14px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
 <header><button class="l" id="mn" onclick="drawer()" hidden style="font-size:26px">☰</button><h1><img src="icon-192.png?v=2" width="32" height="32" alt="" style="vertical-align:middle;border-radius:9px"> توكتوك كفر صقر</h1><button class="l" id="out" onclick="auth.signOut()" hidden>خروج</button></header>
+<div id="lb">🚀 بدء العمل الرسمى: <b>12 ديسمبر 2026</b> — الفترة الحالية تجريبية لاختيار السواقين بعناية</div>
 <button class="b y" id="inst" hidden>📲 ثبّت التطبيق على موبايلك</button>
 <div id="rc"></div>
 <main id="app"><p class="n">جارى التحميل…</p></main>
@@ -243,7 +245,7 @@ function regScreen(u){
 function setRole(r){
   role0=r;$("r1").className="b"+(r==="rider"?"":" off");$("r2").className="b"+(r==="driver"?"":" off");
   $("dx").hidden=r!=="driver";$("rx").hidden=r==="driver";$("nidn").hidden=r!=="driver";
-  $("hint").textContent=r==="driver"?"السواق لازم يكون عمره 18 سنة أو أكتر، ويسجل الرقم القومي ويرفع صورة شخصية تراجعها الإدارة قبل تفعيل الحساب. لا يتم إرسال رسائل SMS. وبيتخصم 1 جنيه من كل رحلة نظير خدمات التطبيق.":"الراكب بيتفعّل على طول.";
+  $("hint").textContent=r==="driver"?"السواق لازم يكون عمره 18 سنة أو أكتر، ويسجل الرقم القومي ويرفع صورة شخصية تراجعها الإدارة قبل تفعيل الحساب. لا يتم إرسال رسائل SMS. وبيتخصم 1 جنيه من كل رحلة نظير خدمات التطبيق. الفترة الحالية تجريبية لاختيار السواقين بعناية، وبدء العمل الرسمى 12 ديسمبر 2026.":"الراكب بيتفعّل على طول.";
 }
 var reg=null, personalPhoto=null;
 function nidAge(n){
@@ -416,7 +418,7 @@ function saveVeh(){
 function driverScreen(){
   if(me.status==="banned")return show('<div class="card"><h2>⛔ حسابك محظور</h2><p class="n">حسابك اتحظر بسبب مخالفة قواعد السواقين. للاعتراض اتواصل مع الإدارة.</p></div>');
   if(me.status!=="rejected"&&me.rulesVer!==RV)return rulesScreen();
-  if(me.status==="pending")return show('<div class="card"><h2>طلبك قيد المراجعة</h2><p class="n">الإدارة هتراجع بياناتك وتفعّل حسابك. افتح التطبيق تانى بعد التفعيل.</p></div>');
+  if(me.status==="pending")return show('<div class="card"><h2>طلبك قيد المراجعة</h2><p class="n">الإدارة هتراجع بياناتك وتفعّل حسابك. افتح التطبيق تانى بعد التفعيل. الفترة دلوقتى تجريبية لاختيار السواقين بعناية، وبدء العمل الرسمى 12 ديسمبر 2026.</p></div>');
   if(me.status==="rejected")return show('<div class="card"><h2>تعذر تفعيل الحساب</h2><p class="n">اتواصل مع الإدارة لمعرفة السبب.</p></div>');
   if(!me.vt||!me.vehCode||!me.vehOwner||me.smoker===undefined)return vehScreen();
   show(pg("reqs",'<div class="card"><h2>🗓 حجوزات مشاوير (بتظهر قبل ميعادها بساعة)</h2><div id="bk"></div></div><div class="card"><h2>طلبات جديدة ('+VT[me.vt]+')</h2><div id="list"></div><p class="err" id="err"></p></div>')
