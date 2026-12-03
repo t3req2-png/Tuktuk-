@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16110d">
+<meta name="theme-color" content="#5a4130">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="توكتوك">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <title>توكتوك كفر صقر</title>
 <style>
-:root{color-scheme:dark;--bg:#16110d;--card:rgba(38,29,22,.86);--solid:#1f1711;--tx:#f6ece0;--mut:#bba996;--pri:#b9733f;--acc:#f2b84b;--bd:#43342a;--bad:#ff8272;--teal:#3fc1b0;--rose:#e58aa0}
+:root{color-scheme:dark;--bg:#53392a;--card:rgba(112,80,58,.86);--solid:#5f4331;--tx:#fff7ec;--mut:#e6d2bd;--pri:#c98a52;--acc:#ffc95e;--bd:#8a6649;--bad:#ffa090;--teal:#3fc1b0;--rose:#e58aa0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;max-width:520px;margin:auto;padding:0 14px 96px}
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 0 8px}
@@ -41,16 +41,16 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;b
 nav button{flex:1;max-width:130px;background:none;border:0;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px}
 nav button span{font-size:22px;line-height:1}
 nav button.on{color:var(--acc);font-weight:700}
-.hero{background:linear-gradient(135deg,#7a4423 0%,#3a2a3f 55%,#14504a 100%);border:1px solid #5a4030;color:#fff;border-radius:16px;padding:18px;text-align:center;margin:12px 0}.hero .e{font-size:38px;letter-spacing:6px}.hero h2{margin:6px 0;font-size:19px}.hero p{margin:4px 0 0;font-size:14px;line-height:1.8}
+.hero{background:linear-gradient(135deg,#a8672f 0%,#6a4a63 55%,#2a7f74 100%);border:1px solid #9a7355;color:#fff;border-radius:16px;padding:18px;text-align:center;margin:12px 0}.hero .e{font-size:38px;letter-spacing:6px}.hero h2{margin:6px 0;font-size:19px}.hero p{margin:4px 0 0;font-size:14px;line-height:1.8}
 .tl{list-style:none;margin:6px 0;padding:0}.tl li{padding:5px 0;font-size:15px;color:var(--mut)}.tl li:before{content:"○";margin-left:8px}.tl li.d{color:var(--tx)}.tl li.d:before{content:"✅"}
 .st{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:10px 0;font-size:14px;line-height:1.8}
-.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab button{margin:0}.b:disabled{background:#3a2f27;color:#85766a;cursor:not-allowed}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab button{margin:0}.b:disabled{background:#6c5242;color:#b39b86;cursor:not-allowed}
 .sh{display:flex;gap:8px;flex-wrap:wrap}.sh .c{flex:1;min-width:45%;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:13px;text-align:center;line-height:1.7}.sh .c b{display:block;font-size:26px}
 #dw{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}#dw aside{position:absolute;top:0;right:0;bottom:0;width:78%;max-width:300px;background:var(--solid);padding:calc(16px + env(safe-area-inset-top,0px)) 14px 14px;overflow:auto}#dw aside button{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--bd);padding:14px 4px;font-size:16px;color:var(--tx)}
 #lb{position:sticky;top:0;z-index:6;background:var(--acc);color:#14213d;text-align:center;font-size:13px;font-weight:700;line-height:1.6;margin:0 -14px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
 
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#du{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;z-index:8;background:linear-gradient(135deg,rgba(84,52,30,.97),rgba(32,26,42,.97));border:1px solid #8a5a35;border-radius:16px;padding:12px 16px;color:var(--tx);box-shadow:0 8px 28px rgba(0,0,0,.55);transform:translateY(26px);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+#du{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;z-index:8;background:linear-gradient(135deg,rgba(128,86,52,.97),rgba(72,56,86,.97));border:1px solid #b88858;border-radius:16px;padding:12px 16px;color:var(--tx);box-shadow:0 8px 28px rgba(0,0,0,.55);transform:translateY(26px);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
 #du.on{transform:none;opacity:1;pointer-events:auto}
 #du .t{font-size:12px;color:var(--acc);font-weight:700}
 #du .x{font-size:17px;line-height:2;font-weight:700;margin:2px 0}
@@ -66,7 +66,7 @@ nav button.on{color:var(--acc);font-weight:700}
 <div id="rc"></div>
 <main id="app"><p class="n">جارى التحميل…</p></main>
 <nav id="nav" hidden></nav>
-<div id="du" role="status" aria-live="polite"><button class="c" aria-label="إغلاق" onclick="ATM.hideDua()">×</button><div class="t">🤲 من أدعية النبى ﷺ</div><div class="x" id="dux"></div><div class="s" id="dus"></div></div>
+<div id="du" role="status" aria-live="polite"><button class="c" aria-label="إغلاق" onclick="ATM.hideDua()">×</button><button class="c" style="left:44px" id="duv" aria-label="الصوت" onclick="ATM.toggleSound()">🔊</button><div class="t">🤲 من أدعية النبى ﷺ</div><div class="x" id="dux"></div><div class="s" id="dus"></div></div>
 <div id="dw" hidden onclick="drawer()"><aside id="dwa" onclick="event.stopPropagation()"></aside></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -129,32 +129,33 @@ var ATM=(function(){
     ["لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ","دعوة ذى النون — رواه الترمذى"]
   ];
   var cv=null,cx=null,W=0,H=0,raf=0,stars=[],shoot=[],nextS=0,lastT=0,run=false,
-      dt1=0,dt2=0,q=[],reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,
+      dt1=0,dt2=0,au=null,q=[],reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,
       COL=["#fff3c4","#ffd37a","#ffffff","#9fe3ff","#ffb4a2","#c9b6ff"];
   function rnd(a,b){return a+Math.random()*(b-a)}
   function size(){
     var r=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;
     cv.width=Math.round(W*r);cv.height=Math.round(H*r);cx.setTransform(r,0,0,r,0,0);
-    var n=Math.min(160,Math.round(W*H/9000));stars=[];
-    for(var i=0;i<n;i++)stars.push({x:rnd(0,W),y:rnd(0,H),r:rnd(.3,1.5),p:rnd(0,6.28),s:rnd(.6,2.2)});
+    var n=Math.min(200,Math.round(W*H/8000));stars=[];
+    for(var i=0;i<n;i++)stars.push({x:rnd(0,W),y:rnd(0,H),r:rnd(.3,1.6),p:rnd(0,6.28),s:rnd(.6,2.2),v:rnd(8,36)});
     if(reduce)paint(0);
   }
   function paint(t){
-    var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(8,6,16,.55)");g.addColorStop(1,"rgba(40,22,12,.25)");
+    var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(20,12,28,.38)");g.addColorStop(1,"rgba(90,56,30,.12)");
     cx.clearRect(0,0,W,H);cx.fillStyle=g;cx.fillRect(0,0,W,H);
     for(var i=0;i<stars.length;i++){var s=stars[i],a=.35+.65*Math.abs(Math.sin(t*s.s+s.p));
+      if(run&&!reduce){s.y+=s.v*.016;if(s.y>H+4){s.y=-4;s.x=rnd(0,W)}}
       cx.globalAlpha=a;cx.fillStyle="#fff4d6";cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
     cx.globalAlpha=1;
   }
   function spawn(){
-    var sp=rnd(260,520),ang=rnd(.2,.55);
-    shoot.push({x:rnd(W*.15,W*1.1),y:-30,vx:-sp*Math.sin(ang),vy:sp*Math.cos(ang),len:rnd(.14,.3),c:COL[Math.floor(Math.random()*COL.length)],r:rnd(1.4,2.6)});
+    var sp=rnd(420,900),ang=rnd(.15,.6);
+    shoot.push({x:rnd(W*.15,W*1.1),y:-30,vx:-sp*Math.sin(ang),vy:sp*Math.cos(ang),len:rnd(.12,.28),c:COL[Math.floor(Math.random()*COL.length)],r:rnd(1.4,2.6)});
   }
   function frame(ts){
     if(!run)return;
     var t=ts/1000,d=Math.min(.05,lastT?t-lastT:.016);lastT=t;
     paint(t);
-    if(t>nextS&&shoot.length<14){spawn();nextS=t+rnd(.35,1.2)}
+    if(t>nextS&&shoot.length<45){spawn();if(Math.random()<.5)spawn();nextS=t+rnd(.08,.4)}
     for(var i=shoot.length-1;i>=0;i--){var o=shoot[i];o.x+=o.vx*d;o.y+=o.vy*d;
       if(o.y>H+60||o.x<-80){shoot.splice(i,1);continue}
       var tx=o.x-o.vx*o.len,ty=o.y-o.vy*o.len,g=cx.createLinearGradient(o.x,o.y,tx,ty);
@@ -170,8 +171,26 @@ var ATM=(function(){
     var d=q.pop();
     document.getElementById("dux").textContent=d[0];document.getElementById("dus").textContent=d[1];
     el.classList.add("on");clearTimeout(dt2);dt2=setTimeout(hideDua,16000);
+    speak(DU.indexOf(d)+1,d[0]);
   }
-  function hideDua(){var el=document.getElementById("du");if(el)el.classList.remove("on");clearTimeout(dt2)}
+  function snd(){try{return localStorage.getItem("duaSnd")!=="0"}catch(e){return true}}
+  function setIcon(){var b=document.getElementById("duv");if(b)b.textContent=snd()?"🔊":"🔇"}
+  function toggleSound(){var on=!snd();try{localStorage.setItem("duaSnd",on?"1":"0")}catch(e){}setIcon();if(!on)stopAudio()}
+  function stopAudio(){try{if(au){au.pause();au=null}}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+  function tts(txt){
+    try{if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(txt);u.lang="ar-SA";u.rate=.85;
+      var vs=speechSynthesis.getVoices().filter(function(v){return/^ar/i.test(v.lang)});if(vs.length)u.voice=vs[0];
+      u.onend=function(){clearTimeout(dt2);dt2=setTimeout(hideDua,2500)};clearTimeout(dt2);dt2=setTimeout(hideDua,40000);speechSynthesis.speak(u)}catch(e){}
+  }
+  function speak(n,txt){
+    setIcon();if(!snd())return;stopAudio();
+    var a=new Audio("duaa/"+n+".mp3");au=a;
+    a.onended=function(){clearTimeout(dt2);dt2=setTimeout(hideDua,2500)};
+    a.onerror=function(){if(au===a){au=null;tts(txt)}};
+    var p=a.play();clearTimeout(dt2);dt2=setTimeout(hideDua,60000);
+    if(p&&p.catch)p.catch(function(){if(au===a){au=null;tts(txt)}});
+  }
+  function hideDua(){var el=document.getElementById("du");if(el)el.classList.remove("on");clearTimeout(dt2);stopAudio()}
   function sched(first){dt1=setTimeout(function(){showDua();sched()},first?7000:rnd(60000,120000))}
   function onResize(){if(cv)size()}
   function start(){
@@ -186,7 +205,7 @@ var ATM=(function(){
     window.removeEventListener("resize",onResize);
     if(cv&&cv.parentNode)cv.parentNode.removeChild(cv);cv=null;cx=null;
   }
-  return{start:start,stop:stop,hideDua:hideDua};
+  return{start:start,stop:stop,hideDua:hideDua,toggleSound:toggleSound};
 })();
 
 auth.onAuthStateChanged(function(u){
