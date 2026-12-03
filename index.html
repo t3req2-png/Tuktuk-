@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#16110d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="توكتوك">
@@ -12,8 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <title>توكتوك كفر صقر</title>
 <style>
-:root{--bg:#f3f6fb;--card:#ffffff;--tx:#14213d;--mut:#5b6778;--pri:#1d4ed8;--acc:#f59e0b;--bd:#dbe3ef;--bad:#c62828}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#18223a;--tx:#eef2fa;--mut:#9fb0c8;--pri:#3b74f0;--acc:#f59e0b;--bd:#263554;--bad:#ff8a80}}
+:root{color-scheme:dark;--bg:#16110d;--card:rgba(38,29,22,.86);--solid:#1f1711;--tx:#f6ece0;--mut:#bba996;--pri:#b9733f;--acc:#f2b84b;--bd:#43342a;--bad:#ff8272;--teal:#3fc1b0;--rose:#e58aa0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;max-width:520px;margin:auto;padding:0 14px 96px}
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 0 8px}
@@ -30,25 +29,34 @@ button{font:inherit;cursor:pointer}
 .n{color:var(--mut);font-size:13px;line-height:1.7}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 .row{border-top:1px solid var(--bd);padding:10px 0;line-height:1.8;font-size:15px}
-.tag{display:inline-block;background:var(--acc);color:#14213d;border-radius:8px;padding:1px 9px;font-size:13px;font-weight:700}
-a{color:var(--pri);font-weight:700}
+.tag{display:inline-block;background:var(--teal);color:#14213d;border-radius:8px;padding:1px 9px;font-size:13px;font-weight:700}
+a{color:var(--acc);font-weight:700}
 .two{display:flex;gap:8px}.two .b{margin-top:0}
 .off{opacity:.55}
 .pw{position:relative}.pw input{padding-left:48px}.eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;padding:6px 10px;line-height:1}
 .idp{width:48%;border-radius:8px;border:1px solid var(--bd);margin:4px 1%;vertical-align:top}.idp.big{width:100%;margin:4px 0}
 .pv{width:100%;max-height:150px;object-fit:contain;border-radius:8px;margin:4px 0}
 [hidden]{display:none!important}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--solid);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;max-width:130px;background:none;border:0;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px}
 nav button span{font-size:22px;line-height:1}
-nav button.on{color:var(--pri);font-weight:700}
-.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:16px;padding:18px;text-align:center;margin:12px 0}.hero .e{font-size:38px;letter-spacing:6px}.hero h2{margin:6px 0;font-size:19px}.hero p{margin:4px 0 0;font-size:14px;line-height:1.8}
+nav button.on{color:var(--acc);font-weight:700}
+.hero{background:linear-gradient(135deg,#7a4423 0%,#3a2a3f 55%,#14504a 100%);border:1px solid #5a4030;color:#fff;border-radius:16px;padding:18px;text-align:center;margin:12px 0}.hero .e{font-size:38px;letter-spacing:6px}.hero h2{margin:6px 0;font-size:19px}.hero p{margin:4px 0 0;font-size:14px;line-height:1.8}
 .tl{list-style:none;margin:6px 0;padding:0}.tl li{padding:5px 0;font-size:15px;color:var(--mut)}.tl li:before{content:"○";margin-left:8px}.tl li.d{color:var(--tx)}.tl li.d:before{content:"✅"}
 .st{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:10px 0;font-size:14px;line-height:1.8}
-.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab button{margin:0}.b:disabled{background:#cfd6e2;color:#7b8798;cursor:not-allowed}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab button{margin:0}.b:disabled{background:#3a2f27;color:#85766a;cursor:not-allowed}
 .sh{display:flex;gap:8px;flex-wrap:wrap}.sh .c{flex:1;min-width:45%;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:13px;text-align:center;line-height:1.7}.sh .c b{display:block;font-size:26px}
-#dw{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}#dw aside{position:absolute;top:0;right:0;bottom:0;width:78%;max-width:300px;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 14px 14px;overflow:auto}#dw aside button{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--bd);padding:14px 4px;font-size:16px;color:var(--tx)}
+#dw{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}#dw aside{position:absolute;top:0;right:0;bottom:0;width:78%;max-width:300px;background:var(--solid);padding:calc(16px + env(safe-area-inset-top,0px)) 14px 14px;overflow:auto}#dw aside button{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--bd);padding:14px 4px;font-size:16px;color:var(--tx)}
 #lb{position:sticky;top:0;z-index:6;background:var(--acc);color:#14213d;text-align:center;font-size:13px;font-weight:700;line-height:1.6;margin:0 -14px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#du{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;z-index:8;background:linear-gradient(135deg,rgba(84,52,30,.97),rgba(32,26,42,.97));border:1px solid #8a5a35;border-radius:16px;padding:12px 16px;color:var(--tx);box-shadow:0 8px 28px rgba(0,0,0,.55);transform:translateY(26px);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+#du.on{transform:none;opacity:1;pointer-events:auto}
+#du .t{font-size:12px;color:var(--acc);font-weight:700}
+#du .x{font-size:17px;line-height:2;font-weight:700;margin:2px 0}
+#du .s{font-size:12px;color:var(--mut)}
+#du .c{position:absolute;top:4px;left:6px;background:none;border:0;color:var(--mut);font-size:22px;line-height:1;padding:6px 10px}
+@media (prefers-reduced-motion:reduce){#du{transition:none}}
 </style>
 </head>
 <body>
@@ -58,6 +66,7 @@ nav button.on{color:var(--pri);font-weight:700}
 <div id="rc"></div>
 <main id="app"><p class="n">جارى التحميل…</p></main>
 <nav id="nav" hidden></nav>
+<div id="du" role="status" aria-live="polite"><button class="c" aria-label="إغلاق" onclick="ATM.hideDua()">×</button><div class="t">🤲 من أدعية النبى ﷺ</div><div class="x" id="dux"></div><div class="s" id="dus"></div></div>
 <div id="dw" hidden onclick="drawer()"><aside id="dwa" onclick="event.stopPropagation()"></aside></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -97,12 +106,95 @@ function err(t){var e=$("err");if(e)e.textContent=t}
 function stop(){subs.forEach(function(f){f()});subs=[];clearInterval(tm)}
 function map(t){return t.lat?'<br><a target="_blank" href="https://www.google.com/maps?q='+t.lat+','+t.lng+'">افتح الموقع فى الخريطة</a>':""}
 
+
+/* ===== سماء النجوم + أدعية النبى ﷺ (بعد تسجيل الدخول فقط) ===== */
+var ATM=(function(){
+  var DU=[
+    ["رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","كان أكثر دعاء النبى ﷺ — البخارى ومسلم"],
+    ["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى","رواه مسلم"],
+    ["اللَّهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي","رواه مسلم"],
+    ["يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ","رواه الترمذى"],
+    ["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ","رواه البخارى"],
+    ["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ","رواه أبو داود وابن ماجه"],
+    ["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ","رواه مسلم"],
+    ["اللَّهُمَّ آتِ نَفْسِي تَقْوَاهَا، وَزَكِّهَا أَنْتَ خَيْرُ مَنْ زَكَّاهَا، أَنْتَ وَلِيُّهَا وَمَوْلَاهَا","رواه مسلم"],
+    ["اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا","رواه الترمذى وابن ماجه"],
+    ["اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","رواه أبو داود والنسائى"],
+    ["اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ","رواه الترمذى"],
+    ["اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا","رواه ابن ماجه"],
+    ["سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ","دعاء الركوب — رواه مسلم"],
+    ["بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ","دعاء الخروج — رواه أبو داود والترمذى"],
+    ["اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَهَ إِلَّا أَنْتَ","رواه أبو داود"],
+    ["اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ وَحُبَّ مَنْ يُحِبُّكَ، وَالْعَمَلَ الَّذِي يُبَلِّغُنِي حُبَّكَ","رواه الترمذى"],
+    ["لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ","دعوة ذى النون — رواه الترمذى"]
+  ];
+  var cv=null,cx=null,W=0,H=0,raf=0,stars=[],shoot=[],nextS=0,lastT=0,run=false,
+      dt1=0,dt2=0,q=[],reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,
+      COL=["#fff3c4","#ffd37a","#ffffff","#9fe3ff","#ffb4a2","#c9b6ff"];
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function size(){
+    var r=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;
+    cv.width=Math.round(W*r);cv.height=Math.round(H*r);cx.setTransform(r,0,0,r,0,0);
+    var n=Math.min(160,Math.round(W*H/9000));stars=[];
+    for(var i=0;i<n;i++)stars.push({x:rnd(0,W),y:rnd(0,H),r:rnd(.3,1.5),p:rnd(0,6.28),s:rnd(.6,2.2)});
+    if(reduce)paint(0);
+  }
+  function paint(t){
+    var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(8,6,16,.55)");g.addColorStop(1,"rgba(40,22,12,.25)");
+    cx.clearRect(0,0,W,H);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){var s=stars[i],a=.35+.65*Math.abs(Math.sin(t*s.s+s.p));
+      cx.globalAlpha=a;cx.fillStyle="#fff4d6";cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
+    cx.globalAlpha=1;
+  }
+  function spawn(){
+    var sp=rnd(260,520),ang=rnd(.2,.55);
+    shoot.push({x:rnd(W*.15,W*1.1),y:-30,vx:-sp*Math.sin(ang),vy:sp*Math.cos(ang),len:rnd(.14,.3),c:COL[Math.floor(Math.random()*COL.length)],r:rnd(1.4,2.6)});
+  }
+  function frame(ts){
+    if(!run)return;
+    var t=ts/1000,d=Math.min(.05,lastT?t-lastT:.016);lastT=t;
+    paint(t);
+    if(t>nextS&&shoot.length<14){spawn();nextS=t+rnd(.35,1.2)}
+    for(var i=shoot.length-1;i>=0;i--){var o=shoot[i];o.x+=o.vx*d;o.y+=o.vy*d;
+      if(o.y>H+60||o.x<-80){shoot.splice(i,1);continue}
+      var tx=o.x-o.vx*o.len,ty=o.y-o.vy*o.len,g=cx.createLinearGradient(o.x,o.y,tx,ty);
+      g.addColorStop(0,o.c);g.addColorStop(1,"rgba(255,255,255,0)");
+      cx.strokeStyle=g;cx.lineWidth=o.r;cx.lineCap="round";cx.beginPath();cx.moveTo(o.x,o.y);cx.lineTo(tx,ty);cx.stroke();
+      cx.fillStyle=o.c;cx.shadowColor=o.c;cx.shadowBlur=10;cx.beginPath();cx.arc(o.x,o.y,o.r*.9,0,6.283);cx.fill();cx.shadowBlur=0}
+    raf=requestAnimationFrame(frame);
+  }
+  function showDua(){
+    var el=document.getElementById("du");if(!el)return;
+    if(document.hidden)return;
+    if(!q.length){q=DU.slice();for(var i=q.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),k=q[i];q[i]=q[j];q[j]=k}}
+    var d=q.pop();
+    document.getElementById("dux").textContent=d[0];document.getElementById("dus").textContent=d[1];
+    el.classList.add("on");clearTimeout(dt2);dt2=setTimeout(hideDua,16000);
+  }
+  function hideDua(){var el=document.getElementById("du");if(el)el.classList.remove("on");clearTimeout(dt2)}
+  function sched(first){dt1=setTimeout(function(){showDua();sched()},first?7000:rnd(60000,120000))}
+  function onResize(){if(cv)size()}
+  function start(){
+    if(run)return;run=true;
+    cv=document.createElement("canvas");cv.id="sky";document.body.appendChild(cv);cx=cv.getContext("2d");
+    size();window.addEventListener("resize",onResize);lastT=0;nextS=0;
+    if(!reduce)raf=requestAnimationFrame(frame);
+    clearTimeout(dt1);sched(true);
+  }
+  function stop(){
+    run=false;cancelAnimationFrame(raf);clearTimeout(dt1);hideDua();shoot=[];
+    window.removeEventListener("resize",onResize);
+    if(cv&&cv.parentNode)cv.parentNode.removeChild(cv);cv=null;cx=null;
+  }
+  return{start:start,stop:stop,hideDua:hideDua};
+})();
+
 auth.onAuthStateChanged(function(u){
   stop(); $("out").hidden=!u;
-  if(!u){me=null;return loginScreen()}
+  if(!u){me=null;ATM.stop();return loginScreen()}
   db.collection("users").doc(u.uid).get().then(function(d){
     if(!d.exists)return regScreen(u);
-    me=Object.assign({uid:u.uid},d.data());
+    me=Object.assign({uid:u.uid},d.data());ATM.start();
     if(me.role==="admin")adminScreen();else if(me.role==="driver")driverScreen();else riderScreen();
   }).catch(function(){show('<p class="err">تعذر تحميل البيانات. تأكد من الإنترنت وقواعد Firestore.</p>')});
 });
