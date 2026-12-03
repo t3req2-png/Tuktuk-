@@ -386,6 +386,7 @@ var RULES=[
 ];
 function rulesHtml(){return'<ol class="n" style="padding-right:20px;margin:0">'+RULES.map(function(x){return'<li style="margin-bottom:8px">'+x+'</li>'}).join("")+'</ol>'}
 function rulesCard(){return'<details class="card"><summary><b>📜 قواعد السواقين</b></summary><div style="margin-top:10px">'+rulesHtml()+'</div></details>'}
+var RULES_ENABLED=false; // غيّرها لـ true لإرجاع قواعد السواقين
 function rulesScreen(){
   show('<div class="card"><h2>📜 قواعد وتعهد السواقين</h2><p class="n">اقرا القواعد دى كويس لحد الآخر. لازم توافق عليها عشان تكمل.</p>'+rulesHtml()+'<label class="n" style="display:block;margin-top:12px"><input type="checkbox" id="rg" style="width:auto"> قرأت كل القواعد وفاهمها، وبتعهّد بالالتزام بيها، وأتحمّل المسؤولية الكاملة عن أى مخالفة منى.</label><button class="b" onclick="agreeRules()">أوافق وأكمل</button><p class="err" id="err"></p></div>');
 }
@@ -417,7 +418,7 @@ function saveVeh(){
 
 function driverScreen(){
   if(me.status==="banned")return show('<div class="card"><h2>⛔ حسابك محظور</h2><p class="n">حسابك اتحظر بسبب مخالفة قواعد السواقين. للاعتراض اتواصل مع الإدارة.</p></div>');
-  if(me.status!=="rejected"&&me.rulesVer!==RV)return rulesScreen();
+  if(RULES_ENABLED&&me.status!=="rejected"&&me.rulesVer!==RV)return rulesScreen();
   if(me.status==="pending")return show('<div class="card"><h2>طلبك قيد المراجعة</h2><p class="n">الإدارة هتراجع بياناتك وتفعّل حسابك. افتح التطبيق تانى بعد التفعيل. الفترة دلوقتى تجريبية لاختيار السواقين بعناية، وبدء العمل الرسمى 12 ديسمبر 2026.</p></div>');
   if(me.status==="rejected")return show('<div class="card"><h2>تعذر تفعيل الحساب</h2><p class="n">اتواصل مع الإدارة لمعرفة السبب.</p></div>');
   if(!me.vt||!me.vehCode||!me.vehOwner||me.smoker===undefined)return vehScreen();
