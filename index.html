@@ -53,7 +53,7 @@ nav button.on{color:var(--pri);font-weight:700}
 </head>
 <body>
 <header><button class="l" id="mn" onclick="drawer()" hidden style="font-size:26px">☰</button><h1><img src="icon-192.png?v=2" width="32" height="32" alt="" style="vertical-align:middle;border-radius:9px"> توكتوك كفر صقر</h1><button class="l" id="out" onclick="auth.signOut()" hidden>خروج</button></header>
-<div id="lb">🚀 بدء العمل الرسمى: <b>12 ديسمبر 2026</b> — الفترة الحالية تجريبية لاختيار السواقين بعناية</div>
+<div id="lb">🚀 بدء العمل الرسمى: <b>12 ديسمبر 2026</b> — الفترة الحالية تجريبية لاختيار أصحاب مركبات التوك توك بعناية</div>
 <button class="b y" id="inst" hidden>📲 ثبّت التطبيق على موبايلك</button>
 <div id="rc"></div>
 <main id="app"><p class="n">جارى التحميل…</p></main>
@@ -75,7 +75,7 @@ firebase.initializeApp({
 var auth=firebase.auth(), db=firebase.firestore(), ts=firebase.firestore.FieldValue.serverTimestamp;
 var $=function(i){return document.getElementById(i)}, me=null, subs=[], conf=null, rv=null, role0="rider", pos=null;
 var PL=[],tm=null,bks=[],tb=null,rtl=null,rts=null;
-var ST={booked:"🗓 حجز مسجل",requested:"فى انتظار سواق",accepted:"السواق فى الطريق",done:"تمت الرحلة",cancelled:"ملغية"};
+var ST={booked:"🗓 حجز مسجل",requested:"فى انتظار صاحب مركبة توك توك",accepted:"صاحب مركبة التوك توك فى الطريق",done:"تمت الرحلة",cancelled:"ملغية"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function v(i){return $(i).value.trim()}
 function show(h){$("app").innerHTML=h;$("nav").hidden=true;$("mn").hidden=true}
@@ -90,8 +90,8 @@ function goto(id){
   window.scrollTo(0,0);
 }
 function meCard(x){
-  return'<div class="card"><h2>👤 حسابى</h2><div class="row">الاسم: '+esc(me.name)+'<br>الموبايل: '+esc(me.phone)+'<br>النوع: '+(me.role==="driver"?"سواق":me.role==="admin"?"إدارة":"راكب")+'</div><button class="b r" onclick="auth.signOut()">تسجيل خروج</button></div>'+(x||"")
-  +'<div class="card"><h2>ℹ️ عن التطبيق</h2><p class="n">توكتوك كفر صقر: اطلب توكتوك أو موتوسيكل أو تروسيكل داخل مركز كفر صقر. بيانات السواقين بتتراجع من الإدارة قبل ما يشتغلوا، ولو حصل أى مشكلة ابعت شكوى من صفحة الشكاوى.</p></div>';
+  return'<div class="card"><h2>👤 حسابى</h2><div class="row">الاسم: '+esc(me.name)+'<br>الموبايل: '+esc(me.phone)+'<br>النوع: '+(me.role==="driver"?"صاحب مركبة توك توك":me.role==="admin"?"إدارة":"راكب")+'</div><button class="b r" onclick="auth.signOut()">تسجيل خروج</button></div>'+(x||"")
+  +'<div class="card"><h2>ℹ️ عن التطبيق</h2><p class="n">توكتوك كفر صقر: اطلب توكتوك أو موتوسيكل أو تروسيكل داخل مركز كفر صقر. بيانات أصحاب مركبات التوك توك بتتراجع من الإدارة قبل ما يشتغلوا، ولو حصل أى مشكلة ابعت شكوى من صفحة الشكاوى.</p></div>';
 }
 function err(t){var e=$("err");if(e)e.textContent=t}
 function stop(){subs.forEach(function(f){f()});subs=[];clearInterval(tm)}
@@ -107,9 +107,9 @@ auth.onAuthStateChanged(function(u){
   }).catch(function(){show('<p class="err">تعذر تحميل البيانات. تأكد من الإنترنت وقواعد Firestore.</p>')});
 });
 
-var HERO='<div class="hero"><div class="e">🛺🏍🛻</div><h2>خدمة أهالى كفر صقر</h2><p>من أهل البلد لأهل البلد 💚<br>مشوارك أسهل وأأمن، وسواقينا ناس معروفين وإدارة بتراجع بياناتهم. نورتونا، ويارب نكون دايمًا فى خدمتكم.</p></div>';
-var FEAT='<div class="card"><div class="sh"><div class="c"><b>✅</b>سواقين بتراجعهم الإدارة</div><div class="c"><b>📞</b>كلّم السواق مباشرة</div><div class="c"><b>🚭</b>اختار سواق غير مدخن</div><div class="c"><b>📣</b>شكاوى بتتراجع بجد</div></div></div>';
-var RR=["بياناتى (الاسم ورقم الموبايل ورقم البطاقة) صحيحة، لأنها بتظهر للإدارة وبتتستخدم لو حصلت أى مشكلة.","لازم أكون فى مكان الانطلاق وقت الرحلة. السواق بيستنانى 10 دقايق بس، ولو مجيتش ممكن تتلغى الرحلة وتتسجل عليا غرامة عدم حضور 5 جنيه.","أراجع المركبة (الكود واسم صاحبها) قبل ما أركب، ولو مش مناسبة أدوس مش مناسبة.","أتفق على السعر مع السواق قبل الركوب، والأجرة بتتحاسب معاه مباشرة والتطبيق مش طرف فيها.","أحترم السواق ومركبته. ممنوع أى ألفاظ أو إساءة أو تهديد، وأى بلاغ موثق ممكن يوقف حسابى.","ألتزم بعدد الركاب المسموح فى المركبة، وأى مشكلة أبلغ عنها من صفحة الشكاوى بدل ما أتخانق مع السواق.","رسوم الانتظار: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع السواق مباشرة.","الرجاء كتابة رقم موبايلى الصحيح، لأن التواصل مع السواق بيتم عليه.","دى خدمة لأهل بلد واحدة، وهحافظ على الاحترام والالتزام مع السواق. إحنا كلنا من بلد واحدة.","فى الطوارئ: الشرطة 122 — الإسعاف 123."];
+var HERO='<div class="hero"><div class="e">🛺🏍🛻</div><h2>خدمة أهالى كفر صقر</h2><p>من أهل البلد لأهل البلد 💚<br>مشوارك أسهل وأأمن، وأصحاب مركباتنا ناس معروفين وإدارة بتراجع بياناتهم. نورتونا، ويارب نكون دايمًا فى خدمتكم.</p></div>';
+var FEAT='<div class="card"><div class="sh"><div class="c"><b>✅</b>أصحاب مركبات توك توك بتراجعهم الإدارة</div><div class="c"><b>📞</b>كلّم صاحب مركبة التوك توك مباشرة</div><div class="c"><b>🚭</b>اختار صاحب مركبة توك توك غير مدخن</div><div class="c"><b>📣</b>شكاوى بتتراجع بجد</div></div></div>';
+var RR=["بياناتى (الاسم ورقم الموبايل ورقم البطاقة) صحيحة، لأنها بتظهر للإدارة وبتتستخدم لو حصلت أى مشكلة.","لازم أكون فى مكان الانطلاق وقت الرحلة. صاحب مركبة التوك توك بيستنانى 10 دقايق بس، ولو مجيتش ممكن تتلغى الرحلة وتتسجل عليا غرامة عدم حضور 5 جنيه.","أراجع المركبة (الكود واسم صاحبها) قبل ما أركب، ولو مش مناسبة أدوس مش مناسبة.","أتفق على السعر مع صاحب مركبة التوك توك قبل الركوب، والأجرة بتتحاسب معاه مباشرة والتطبيق مش طرف فيها.","أحترم صاحب مركبة التوك توك ومركبته. ممنوع أى ألفاظ أو إساءة أو تهديد، وأى بلاغ موثق ممكن يوقف حسابى.","ألتزم بعدد الركاب المسموح فى المركبة، وأى مشكلة أبلغ عنها من صفحة الشكاوى بدل ما أتخانق مع صاحب مركبة التوك توك.","رسوم الانتظار: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع صاحب مركبة التوك توك مباشرة.","الرجاء كتابة رقم موبايلى الصحيح، لأن التواصل مع صاحب مركبة التوك توك بيتم عليه.","دى خدمة لأهل بلد واحدة، وهحافظ على الاحترام والالتزام مع صاحب مركبة التوك توك. إحنا كلنا من بلد واحدة.","فى الطوارئ: الشرطة 122 — الإسعاف 123."];
 function rrBox(){return'<div class="st"><b>📜 تعليمات الراكب — اقراها قبل التسجيل</b><ol style="padding-right:20px;margin:6px 0 0">'+RR.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ol></div><label class="n" style="display:block"><input type="checkbox" id="rgr" style="width:auto"> قرأت التعليمات وموافق عليها</label>'}
 function drawer(){
   var d=$("dw");
@@ -122,10 +122,10 @@ function drawer(){
 function dgo(p){$("dw").hidden=true;goto(p)}
 function tlHtml(t){
   var s=t.status==="done"?4:t.stage==="started"?3:t.stage==="arrived"?2:t.status==="accepted"?1:0;
-  var L=["تم الطلب","تم قبول سائق","وصل لنقطة الانطلاق","بدأت الرحلة","انتهت الرحلة"];
+  var L=t.kind==="delivery"?["تم الطلب","تم قبول التوصيل","وصل لمكان استلام الطلب","بدأ التوصيل","تم تسليم الطلب"]:["تم الطلب","تم قبول صاحب مركبة توك توك","وصل لنقطة الانطلاق","بدأت الرحلة","انتهت الرحلة"];
   return'<ul class="tl">'+L.map(function(x,i){return'<li'+(i<=s?' class="d"':"")+'>'+x+'</li>'}).join("")+'</ul>';
 }
-function stTag(t){if(t.status==="booked")return Date.now()>t.sched+36e5?"انتهى الميعاد بدون سواق":ST.booked;return t.status==="accepted"?(t.stage==="started"?"الرحلة جارية":t.stage==="arrived"?"السواق وصل":ST.accepted):ST[t.status]}
+function stTag(t){if(t.status==="booked")return Date.now()>t.sched+36e5?"انتهى الميعاد بدون صاحب مركبة توك توك":ST.booked;return t.status==="accepted"?(t.stage==="started"?"الرحلة جارية":t.stage==="arrived"?"صاحب مركبة التوك توك وصل":ST.accepted):ST[t.status]}
 function stg(id,s){var u={stage:s};u[s==="arrived"?"arrivedAt":"startedAt"]=ts();db.collection("trips").doc(id).update(u).catch(function(){alert("تعذر التحديث، حاول تانى")})}
 function noShow(id){
   if(!confirm("تأكيد إن الراكب لم يحضر؟ الرحلة هتتلغى وهيتسجل على الراكب غرامة 5 جنيه."))return;
@@ -139,18 +139,18 @@ function tick(){
   else{w.textContent="⏱ انتهت مهلة الانتظار. لو الراكب لسه ماجاش تقدر تدوس الراكب لم يحضر.";if(b)b.disabled=w.getAttribute("data-ok")==="1"}
 }
 function infoCard(){return'<div class="hero"><div class="e">🛺🏍🛻</div><h2>خدمة أهالى كفر صقر</h2><p>من أهل البلد لأهل البلد 💚</p></div>'
-  +'<div class="card"><h2>إزاى التطبيق بيشتغل؟</h2><ol class="n" style="padding-right:20px;margin:0"><li>الراكب يطلب مشوار ويكتب مكانه ووجهته (وممكن يقترح سعر).</li><li>السواق اللى مركبته مناسبة يقبل الطلب ويروح لمكان الراكب.</li><li>الراكب يراجع بيانات المركبة ويكلّم السواق لو محتاج.</li><li>السواق يدوس وصلت، ثم بدء الرحلة، ثم إنهاء الرحلة.</li><li>الأجرة بتتحاسب مباشرة مع السواق.</li><li>تقدر تحجز مشوار قبلها بـ 24 ساعة على الأقل من صفحة «حجز».</li></ol></div>'
+  +'<div class="card"><h2>إزاى التطبيق بيشتغل؟</h2><ol class="n" style="padding-right:20px;margin:0"><li>الراكب يطلب مشوار ويكتب مكانه ووجهته (وممكن يقترح سعر).</li><li>صاحب مركبة التوك توك اللى مركبته مناسبة يقبل الطلب ويروح لمكان الراكب.</li><li>الراكب يراجع بيانات المركبة ويكلّم صاحب مركبة التوك توك لو محتاج.</li><li>صاحب مركبة التوك توك يدوس وصلت، ثم بدء الرحلة، ثم إنهاء الرحلة.</li><li>الأجرة بتتحاسب مباشرة مع صاحب مركبة التوك توك.</li><li>تقدر تحجز مشوار قبلها بـ 24 ساعة على الأقل من صفحة «حجز».</li></ol></div>'
   +'<div class="card"><h2>المركبات المتاحة</h2><div class="sh"><div class="c"><b>🛺</b>توكتوك<br>لحد 3 ركاب</div><div class="c"><b>🏍</b>موتوسيكل<br>راكب واحد</div><div class="c"><b>🛻</b>تروسيكل<br>مشاوير وحمولات خفيفة</div></div></div>'
-  +NOTE+'<div class="card"><h2>🛡 نصايح أمان</h2><ul class="n" style="padding-right:18px;margin:0"><li>راجع كود المركبة واسم صاحبها قبل ما تركب.</li><li>اتفق على السعر قبل بداية الرحلة.</li><li>رسوم الانتظار بتبدأ من 5 جنيه بعد أول 10 دقايق.</li><li>الموتوسيكل: الخوذة واجبة للسواق والراكب.</li><li>أى مشكلة؟ ابعت شكوى من صفحة الشكاوى والإدارة هتراجعها.</li><li>الطوارئ: الشرطة 122 — الإسعاف 123.</li></ul></div>'}
+  +'<div class="card"><h2>📦 توصيل الطلبات</h2><p class="n">موتوسيكلات التطبيق بتوصّل طلباتك (أكل، أدوية، مشتريات، طلبات المحلات) داخل مركز كفر صقر، وفى أسعار خاصة للزبائن وأصحاب المحلات. اطلب من صفحة «توصيل»، أو من صفحة «محلات» اتصل بأقرب صاحب موتوسيكل واطلب منه يجيب لك الطلب.</p></div>'+NOTE+'<div class="card"><h2>🛡 نصايح أمان</h2><ul class="n" style="padding-right:18px;margin:0"><li>راجع كود المركبة واسم صاحبها قبل ما تركب.</li><li>اتفق على السعر قبل بداية الرحلة.</li><li>رسوم الانتظار بتبدأ من 5 جنيه بعد أول 10 دقايق.</li><li>الموتوسيكل: الخوذة واجبة لصاحب مركبة التوك توك والراكب.</li><li>أى مشكلة؟ ابعت شكوى من صفحة الشكاوى والإدارة هتراجعها.</li><li>الطوارئ: الشرطة 122 — الإسعاف 123.</li></ul></div>'}
 function fmtT(ms){return new Date(ms).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}
 function berr(t){var e=$("berr");if(e)e.textContent=t}
 function bookCard(){
   var m=new Date(Date.now()+864e5),mn=m.getFullYear()+"-"+("0"+(m.getMonth()+1)).slice(-2)+"-"+("0"+m.getDate()).slice(-2);
-  return'<div class="hero"><div class="e">📅</div><h2>حجز مشوار</h2><p>احجز مشوارك قبلها بـ 24 ساعة على الأقل، والسواق بيشوف حجزك قبل ميعاده بساعة ويقبله.</p></div>'
+  return'<div class="hero"><div class="e">📅</div><h2>حجز مشوار</h2><p>احجز مشوارك قبلها بـ 24 ساعة على الأقل، وصاحب مركبة التوك توك بيشوف حجزك قبل ميعاده بساعة ويقبله.</p></div>'
   +'<div class="card"><h2>بيانات الحجز</h2>'+VSEL.replace('id="vt" onchange="vinfo()"','id="bvt"')
-  +'<input id="bpk" placeholder="مكان الانطلاق (اكتب العنوان بالتفصيل)"><input id="blm" placeholder="📍 علامة مميزة للمكان (شارع كذا / بجوار كذا)"><input id="bds" placeholder="رايح فين؟"><p class="n">🔁 نوع الرحلة</p><div class="two"><button class="b" id="rt1" onclick="setRt(\'one\')">➡️ ذهاب فقط</button><button class="b off" id="rt2" onclick="setRt(\'round\')">🔁 ذهاب وعودة</button></div><input type="hidden" id="brt" value="one"><div id="bwb" hidden><div class="two"><button class="b" id="wy1" onclick="setWy(\'no\')">🚫 بدون انتظار</button><button class="b off" id="wy2" onclick="setWy(\'yes\')">⏳ مع انتظار السواق</button></div><input type="hidden" id="bwy" value="no"><input id="bwm" type="tel" inputmode="numeric" placeholder="مدة الانتظار المتوقعة بالدقايق (اختيارى)" oninput="bwt()" hidden><p class="n" id="bwe"></p><p class="n">⏳ رسوم الانتظار فى الذهاب والعودة: أول 20 دقيقة مجانًا، وبعدها كل 10 دقايق بيتحسب 5 جنيه، وبتتحاسب مع السواق مباشرة.</p></div><p class="n">📅 اليوم والساعة</p><div class="two"><input id="bd" type="date" min="'+mn+'"><input id="bt" type="time"></div>'
-  +'<input id="bpr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="bsk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="bnt" placeholder="ملاحظة للسواق (اختيارى)">'
-  +''+WAITN+'<button class="b" onclick="book()">تأكيد الحجز</button><p class="err" id="berr"></p><p class="n">⚠️ لازم تكون فى مكان الانطلاق فى الميعاد. السواق بيستنى 10 دقايق، وبعدها ممكن تتلغى الرحلة وتتسجل غرامة عدم حضور. تقدر تلغى الحجز من صفحة «رحلاتى»، والرجاء الإلغاء قبل عرض الحجز للسواقين بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص).</p></div>';
+  +'<input id="bpk" placeholder="مكان الانطلاق (اكتب العنوان بالتفصيل)"><input id="blm" placeholder="📍 علامة مميزة للمكان (شارع كذا / بجوار كذا)"><input id="bds" placeholder="رايح فين؟"><p class="n">🔁 نوع الرحلة</p><div class="two"><button class="b" id="rt1" onclick="setRt(\'one\')">➡️ ذهاب فقط</button><button class="b off" id="rt2" onclick="setRt(\'round\')">🔁 ذهاب وعودة</button></div><input type="hidden" id="brt" value="one"><div id="bwb" hidden><div class="two"><button class="b" id="wy1" onclick="setWy(\'no\')">🚫 بدون انتظار</button><button class="b off" id="wy2" onclick="setWy(\'yes\')">⏳ مع انتظار صاحب مركبة التوك توك</button></div><input type="hidden" id="bwy" value="no"><input id="bwm" type="tel" inputmode="numeric" placeholder="مدة الانتظار المتوقعة بالدقايق (اختيارى)" oninput="bwt()" hidden><p class="n" id="bwe"></p><p class="n">⏳ رسوم الانتظار فى الذهاب والعودة: أول 20 دقيقة مجانًا، وبعدها كل 10 دقايق بيتحسب 5 جنيه، وبتتحاسب مع صاحب مركبة التوك توك مباشرة.</p></div><p class="n">📅 اليوم والساعة</p><div class="two"><input id="bd" type="date" min="'+mn+'"><input id="bt" type="time"></div>'
+  +'<input id="bpr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="bsk"><option value="any">أى صاحب مركبة توك توك (مدخن أو غير مدخن)</option><option value="no">🚭 صاحب مركبة توك توك غير مدخن فقط</option></select><input id="bnt" placeholder="ملاحظة لصاحب مركبة التوك توك (اختيارى)">'
+  +''+WAITN+'<button class="b" onclick="book()">تأكيد الحجز</button><p class="err" id="berr"></p><p class="n">⚠️ لازم تكون فى مكان الانطلاق فى الميعاد. صاحب مركبة التوك توك بيستنى 10 دقايق، وبعدها ممكن تتلغى الرحلة وتتسجل غرامة عدم حضور. تقدر تلغى الحجز من صفحة «رحلاتى»، والرجاء الإلغاء قبل عرض الحجز لأصحاب مركبات التوك توك بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص).</p></div>';
 }
 function book(){
   var pk=v("bpk"),ds=v("bds"),d=$("bd").value,tt=$("bt").value,pr=normPh(v("bpr"));
@@ -171,16 +171,16 @@ function drawBk(){
   e.innerHTML=a.length?a.map(function(d){var t=d.data();
     return'<div class="row"><span class="tag">🗓 حجز</span> <b>'+fmtT(t.sched)+'</b><br>الراكب: '+esc(t.riderName)+' — 📞 <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)+bkInfo(t)+(t.offer?'<br>السعر المقترح من الراكب: <b>'+esc(t.offer)+' جنيه</b>':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الحجز</button></div>'}).join(""):'<p class="n">مفيش حجوزات خلال الساعة الجاية. الحجز بيظهر لك قبل ميعاده بساعة.</p>';
 }
-var WAITN='<p class="n">⏱ رسوم الانتظار عند الانطلاق: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع السواق مباشرة.</p>';
-function rateBox(id){return'<div class="st"><b>⭐ قيّم الرحلة</b><div id="rs'+id+'" data-v="0" style="font-size:32px;direction:ltr">'+[1,2,3,4,5].map(function(i){return'<span onclick="setStar(\''+id+'\','+i+')" style="cursor:pointer;color:#cbd5e1">★</span>'}).join("")+'</div><input id="rc'+id+'" placeholder="تعليقك على السواق (اختيارى)"><button class="b s" onclick="sendRate(\''+id+'\')">إرسال التقييم</button></div>'}
+var WAITN='<p class="n">⏱ رسوم الانتظار عند الانطلاق: أول 10 دقايق انتظار مجانًا، وبعدها بتبدأ رسوم انتظار من 5 جنيه بتتحاسب مع صاحب مركبة التوك توك مباشرة.</p>';
+function rateBox(id){return'<div class="st"><b>⭐ قيّم الرحلة</b><div id="rs'+id+'" data-v="0" style="font-size:32px;direction:ltr">'+[1,2,3,4,5].map(function(i){return'<span onclick="setStar(\''+id+'\','+i+')" style="cursor:pointer;color:#cbd5e1">★</span>'}).join("")+'</div><input id="rc'+id+'" placeholder="تعليقك على صاحب مركبة التوك توك (اختيارى)"><button class="b s" onclick="sendRate(\''+id+'\')">إرسال التقييم</button></div>'}
 function setStar(id,n){var e=$("rs"+id);e.setAttribute("data-v",n);[].forEach.call(e.children,function(x,i){x.style.color=i<n?"#f59e0b":"#cbd5e1"})}
 function sendRate(id){
   var n=Number($("rs"+id).getAttribute("data-v"));
   if(!n)return alert("اختار عدد النجوم الأول");
   db.collection("trips").doc(id).update({rating:n,ratingNote:$("rc"+id).value.trim()}).then(function(){alert("شكرًا على تقييمك 🌟")}).catch(function(){alert("تعذر إرسال التقييم، حاول تانى")});
 }
-var NOTE='<div class="st">🤝 دى خدمة لأهل بلد واحدة، فالرجاء المحافظة على الاحترام والالتزام بين الراكب والسواق. إحنا كلنا من بلد واحدة.<br>📱 الرجاء كتابة رقم الموبايل الصحيح (للراكب والسواق) لأن التواصل بينكم بيتم عليه.</div>';
-function arrBox(id){return'<div class="st"><b>🛺 هل وصل السواق؟</b><br>السواق داس إنه وصل لمكانك.<div class="two" style="margin-top:8px"><button class="b" onclick="arr(\''+id+'\',true)">✅ نعم، وصل</button><button class="b r" onclick="arr(\''+id+'\',false)">❌ لا، لسه</button></div></div>'}
+var NOTE='<div class="st">🤝 دى خدمة لأهل بلد واحدة، فالرجاء المحافظة على الاحترام والالتزام بين الراكب وصاحب مركبة التوك توك. إحنا كلنا من بلد واحدة.<br>📱 الرجاء كتابة رقم الموبايل الصحيح (للراكب وصاحب مركبة التوك توك) لأن التواصل بينكم بيتم عليه.</div>';
+function arrBox(id){return'<div class="st"><b>🛺 هل وصل صاحب مركبة التوك توك؟</b><br>صاحب مركبة التوك توك داس إنه وصل لمكانك.<div class="two" style="margin-top:8px"><button class="b" onclick="arr(\''+id+'\',true)">✅ نعم، وصل</button><button class="b r" onclick="arr(\''+id+'\',false)">❌ لا، لسه</button></div></div>'}
 function arr(id,ok){
   var u=ok?{arrOk:true}:{stage:FV.delete(),arrivedAt:FV.delete(),arrNo:FV.increment(1)};
   db.collection("trips").doc(id).update(u).catch(function(){alert("تعذر التحديث، حاول تانى")});
@@ -191,10 +191,10 @@ function noDrv(t){
   if(t.status==="booked")return n>=t.sched-18e5&&n-k>6e5;
   return false;
 }
-function noDrvBox(t){return'<div class="st"><b>لسه مفيش سواق قبل رحلتك 😔</b><br>تحب تكمل وننتظر سواق، ولا تلغى؟<div class="two" style="margin-top:8px"><button class="b" onclick="keepTrip(\''+t.id+'\')">✅ استمرار</button><button class="b r" onclick="setTrip(\''+t.id+'\',\'cancelled\')">❌ إلغاء</button></div></div>'}
+function noDrvBox(t){return'<div class="st"><b>لسه مفيش صاحب مركبة توك توك قبل رحلتك 😔</b><br>تحب تكمل وننتظر صاحب مركبة توك توك، ولا تلغى؟<div class="two" style="margin-top:8px"><button class="b" onclick="keepTrip(\''+t.id+'\')">✅ استمرار</button><button class="b r" onclick="setTrip(\''+t.id+'\',\'cancelled\')">❌ إلغاء</button></div></div>'}
 function keepTrip(id){db.collection("trips").doc(id).update({keepAt:Date.now()}).catch(function(){alert("تعذر التحديث، حاول تانى")})}
 function cancelTrip(id,sc){
-  var m=sc&&Date.now()>sc-54e5?"الرجاء إلغاء الحجز قبل عرضه للسواقين بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص). الإلغاء دلوقتى بيضايق السواقين. متأكد إنك عايز تلغى؟":"تأكيد إلغاء الرحلة؟";
+  var m=sc&&Date.now()>sc-54e5?"الرجاء إلغاء الحجز قبل عرضه لأصحاب مركبات التوك توك بنص ساعة على الأقل (يعنى قبل الميعاد بساعة ونص). الإلغاء دلوقتى بيضايق أصحاب مركبات التوك توك. متأكد إنك عايز تلغى؟":"تأكيد إلغاء الرحلة؟";
   if(confirm(m))setTrip(id,"cancelled");
 }
 function bkInfo(t){
@@ -235,9 +235,9 @@ function signup(){
 }
 
 function regScreen(u){
-  show('<div class="card"><h2>بيانات التسجيل</h2><div class="two"><button class="b" id="r1" onclick="setRole(\'rider\')">راكب</button><button class="b off" id="r2" onclick="setRole(\'driver\')">سواق</button></div>'
+  show('<div class="card"><h2>بيانات التسجيل</h2><div class="two"><button class="b" id="r1" onclick="setRole(\'rider\')">راكب</button><button class="b off" id="r2" onclick="setRole(\'driver\')">صاحب مركبة توك توك</button></div>'
   +'<input id="nm" placeholder="الاسم بالكامل"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل (11 رقم)" value="'+esc((u.email||"").split("@")[0])+'" readonly><input id="nid" type="tel" inputmode="numeric" maxlength="14" placeholder="رقم البطاقة (14 رقم)">'
-  +'<p class="n" id="nidn" hidden>⚠️ اكتب رقمك القومى صح بالظبط، لأن الإدارة هتراجعه مع بياناتك، ولو غلط أو مش مطابق للبطاقة هيترفض طلبك.</p><div id="dx" hidden><p class="n">📷 الصورة الشخصية للسائق (تظهر للإدارة للمراجعة فقط)</p><input id="personalPhotoFile" type="file" accept="image/*" onchange="pickPersonalPhoto(this)"><img id="personalPhotoPreview" class="pv" hidden></div>'
+  +'<p class="n" id="nidn" hidden>⚠️ اكتب رقمك القومى صح بالظبط، لأن الإدارة هتراجعه مع بياناتك، ولو غلط أو مش مطابق للبطاقة هيترفض طلبك.</p><div id="dx" hidden><p class="n">📷 الصورة الشخصية لصاحب مركبة التوك توك (تظهر للإدارة للمراجعة فقط)</p><input id="personalPhotoFile" type="file" accept="image/*" onchange="pickPersonalPhoto(this)"><img id="personalPhotoPreview" class="pv" hidden></div>'
   +NOTE+'<div id="rx">'+rrBox()+'</div><p class="n" id="hint">الراكب بيتفعّل على طول.</p><button class="b y" onclick="register()">تسجيل</button><p class="err" id="err"></p></div>');
   role0="rider";
   if(personalPhoto){$("personalPhotoPreview").src=personalPhoto;$("personalPhotoPreview").hidden=false}
@@ -245,7 +245,7 @@ function regScreen(u){
 function setRole(r){
   role0=r;$("r1").className="b"+(r==="rider"?"":" off");$("r2").className="b"+(r==="driver"?"":" off");
   $("dx").hidden=r!=="driver";$("rx").hidden=r==="driver";$("nidn").hidden=r!=="driver";
-  $("hint").textContent=r==="driver"?"السواق لازم يكون عمره 18 سنة أو أكتر، ويسجل الرقم القومي ويرفع صورة شخصية تراجعها الإدارة قبل تفعيل الحساب. لا يتم إرسال رسائل SMS. وبيتخصم 1 جنيه من كل رحلة نظير خدمات التطبيق. الفترة الحالية تجريبية لاختيار السواقين بعناية، وبدء العمل الرسمى 12 ديسمبر 2026.":"الراكب بيتفعّل على طول.";
+  $("hint").textContent=r==="driver"?"صاحب مركبة التوك توك لازم يكون عمره 18 سنة أو أكتر، ويسجل الرقم القومي ويرفع صورة شخصية تراجعها الإدارة قبل تفعيل الحساب. لا يتم إرسال رسائل SMS. وبيتخصم 1 جنيه من كل رحلة نظير خدمات التطبيق. الفترة الحالية تجريبية لاختيار أصحاب مركبات التوك توك بعناية، وبدء العمل الرسمى 12 ديسمبر 2026.":"الراكب بيتفعّل على طول.";
 }
 var reg=null, personalPhoto=null;
 function nidAge(n){
@@ -281,7 +281,7 @@ function pickPersonalPhoto(el){
   err("جارى تجهيز الصورة…");
   shrink(f).then(function(d){personalPhoto=d;$("personalPhotoPreview").src=d;$("personalPhotoPreview").hidden=false;err("")}).catch(function(){personalPhoto=null;err("تعذر قراءة الصورة، جرّب صورة تانية")});
 }
-function personalPhotoImg(s){return/^data:image\//.test(s||"")?'<img class="pv" src="'+esc(s)+'" alt="الصورة الشخصية للسائق">':'<p class="n">لم يرفع السائق صورة شخصية</p>'}
+function personalPhotoImg(s){return/^data:image\//.test(s||"")?'<img class="pv" src="'+esc(s)+'" alt="الصورة الشخصية لصاحب مركبة التوك توك">':'<p class="n">لم يرفع صاحب مركبة التوك توك صورة شخصية</p>'}
 function saveProfile(){
   var u=auth.currentUser;
   var o={name:reg.nm,nid:reg.nid,phone:reg.ph,age:reg.age,role:role0,status:role0==="driver"?"pending":"active",createdAt:ts()};
@@ -298,8 +298,8 @@ function register(){
   var ag=nidAge(nid);
   if(role0==="driver"){
     if(ag<0)return err("رقم البطاقة مش صحيح، راجعه كويس لأن الإدارة هتراجعه");
-    if(ag<18)return err("التسجيل كسواق لمن عمره 18 سنة أو أكتر");
-    if(!personalPhoto)return err("لازم ترفع صورة شخصية للسائق");
+    if(ag<18)return err("التسجيل كصاحب مركبة توك توك لمن عمره 18 سنة أو أكتر");
+    if(!personalPhoto)return err("لازم ترفع صورة شخصية لصاحب مركبة التوك توك");
   }
   reg={nm:nm,nid:nid,ph:ph,age:ag>=0?ag:null};
   saveProfile();
@@ -319,22 +319,95 @@ function complain(){
   .catch(function(){e.style.color="";e.textContent="تعذر إرسال الشكوى"});
 }
 
+var DLV={cust:15,shop:10}; // أسعار توصيل الطلبات بالجنيه (ابتداءً من) — عدّلها من هنا
+function dlvCard(){
+  return'<div class="hero"><div class="e">📦🏍</div><h2>توصيل طلبات</h2><p>موتوسيكلات التطبيق بتوصّل طلبك لحد الباب داخل كفر صقر، بأسعار خاصة للزبائن وأصحاب المحلات.</p></div>'
+  +'<div class="card"><h2>💰 الأسعار الخاصة</h2><div class="sh"><div class="c"><b>🛍</b>زبون<br>من '+DLV.cust+' جنيه</div><div class="c"><b>🏪</b>صاحب محل<br>من '+DLV.shop+' جنيه</div></div><p class="n">السعر النهائى حسب المسافة وحجم الطلب، وبيتحاسب مباشرة مع صاحب المركبة. تقدر تقترح السعر اللى يناسبك.</p></div>'
+  +'<div class="card"><h2>بيانات التوصيل</h2><p class="n">أنت:</p><div class="two"><button class="b" id="du1" onclick="setDu(\'cust\')">🛍 زبون</button><button class="b off" id="du2" onclick="setDu(\'shop\')">🏪 صاحب محل</button></div><input type="hidden" id="dut" value="cust"><input id="dsn" placeholder="اسم المحل" hidden>'
+  +'<input id="dpk" placeholder="مكان استلام الطلب (المحل / العنوان)"><input id="dds" placeholder="مكان التسليم (العنوان بالتفصيل)"><textarea id="dit" rows="2" placeholder="إيه الطلب اللى هيتوصّل؟ (مثال: 2 كيلو فاكهة، علبة دوا...)"></textarea><input id="drn" placeholder="اسم المستلم (اختيارى)"><input id="drp" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم موبايل المستلم (11 رقم)"><input id="dpr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><input id="dnt" placeholder="ملاحظة (اختيارى)">'
+  +'<p class="n">🏍 التوصيل بالموتوسيكل، فمناسب للطلبات الخفيفة. ممنوع توصيل أى حاجة مخالفة للقانون.</p><button class="b" onclick="sendDlv()">اطلب توصيل</button><p class="err" id="derr"></p></div>';
+}
+function dlvErr(m){var e=$("derr");if(e)e.textContent=m}
+function setDu(x){$("dut").value=x;$("du1").className="b"+(x==="cust"?"":" off");$("du2").className="b"+(x==="shop"?"":" off");$("dsn").hidden=x!=="shop"}
+function sendDlv(){
+  var pk=v("dpk"),ds=v("dds"),it=v("dit"),rp=normPh(v("drp")),pr=normPh(v("dpr")),ut=$("dut").value;
+  if(ut==="shop"&&v("dsn").length<2)return dlvErr("اكتب اسم المحل");
+  if(!pk||!ds)return dlvErr("اكتب مكان استلام الطلب ومكان التسليم");
+  if(it.length<3)return dlvErr("اكتب إيه الطلب اللى هيتوصّل");
+  if(!/^01\d{9}$/.test(rp))return dlvErr("اكتب رقم موبايل المستلم (11 رقم)");
+  var o={riderId:me.uid,riderName:me.name,riderPhone:me.phone,pickup:pk,dest:ds,note:v("dnt"),vt:"moto",smk:"any",status:"requested",kind:"delivery",items:it,recvPhone:rp,recvName:v("drn"),ut:ut,createdAt:ts()};
+  if(ut==="shop")o.shop=v("dsn");
+  if(pr)o.offer=Number(pr);
+  db.collection("trips").add(o).then(function(){$("dpk").value=$("dds").value=$("dit").value=$("drn").value=$("drp").value=$("dpr").value=$("dnt").value=$("dsn").value="";dlvErr("");alert("تم إرسال طلب التوصيل ✅ هيظهر لأصحاب الموتوسيكلات");goto("trips")}).catch(function(){dlvErr("تعذر إرسال الطلب")});
+}
+function delInfo(t){return t.kind==="delivery"?'<br>📦 الطلب: '+esc(t.items)+(t.shop?'<br>🏪 المحل: '+esc(t.shop):"")+'<br>🏷 النوع: '+(t.ut==="shop"?"صاحب محل (سعر خاص)":"زبون (سعر خاص)"):""}
+function delRecv(t){return t.kind==="delivery"&&t.recvPhone?'<br>📞 المستلم'+(t.recvName?' ('+esc(t.recvName)+')':"")+': <a href="tel:'+esc(t.recvPhone)+'">'+esc(t.recvPhone)+'</a>':""}
+var SPOS=null;
+function shopCard(){
+  return'<div class="hero"><div class="e">🏪📦🏍</div><h2>طلبات المحلات</h2><p>محتاج حاجة من محل، أو أورد لمحلك؟ اكتب طلبك وهنوريك أقرب أصحاب الموتوسيكلات، اتصل بيهم واطلب منهم يجيبوه لك.</p></div>'
+  +'<div class="card"><h2>بيانات الطلب</h2><p class="n">أنت:</p><div class="two"><button class="b" id="su1" onclick="setSu(\'cust\')">🛍 زبون</button><button class="b off" id="su2" onclick="setSu(\'shop\')">🏪 صاحب محل</button></div><input type="hidden" id="sut" value="cust">'
+  +'<input id="ssn" placeholder="اسم المحل اللى هتجيب منه / المحل بتاعك"><textarea id="sit" rows="3" placeholder="عايز إيه؟ (مثال: أورد للمحل: 3 كراتين مياه، أو حاجة من محل كذا)"></textarea><input id="sad" placeholder="مكان التسليم (العنوان بالتفصيل)">'
+  +'<button class="b y" onclick="findNear()">🔎 اعرض أقرب أصحاب الموتوسيكلات</button><p class="err" id="serr"></p></div>'
+  +'<div id="sl"></div>'
+  +'<p class="n">📍 الترتيب بالأقرب بيعتمد على موقعك، اسمح للموقع لما المتصفح يسألك. الاتفاق على السعر بيتم مباشرة مع صاحب الموتوسيكل.</p>';
+}
+function serr(m){var e=$("serr");if(e)e.textContent=m}
+function setSu(x){$("sut").value=x;$("su1").className="b"+(x==="cust"?"":" off");$("su2").className="b"+(x==="shop"?"":" off")}
+function distKm(a,b,c,d){var R=6371,r=Math.PI/180,dx=(c-a)*r,dy=(d-b)*r,h=Math.sin(dx/2)*Math.sin(dx/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dy/2)*Math.sin(dy/2);return 2*R*Math.asin(Math.sqrt(h))}
+function findNear(){
+  var it=v("sit"),ad=v("sad"),ut=$("sut").value,sn=v("ssn");
+  if(ut==="shop"&&sn.length<2)return serr("اكتب اسم المحل");
+  if(it.length<3)return serr("اكتب إيه اللى محتاجه");
+  if(!ad)return serr("اكتب مكان التسليم");
+  serr("جارى تحديد موقعك…");
+  var go=function(){showNear({it:it,ad:ad,ut:ut,sn:sn})};
+  if(!navigator.geolocation){SPOS=null;return go()}
+  navigator.geolocation.getCurrentPosition(function(p){SPOS={lat:p.coords.latitude,lng:p.coords.longitude};go()},function(){SPOS=null;go()},{enableHighAccuracy:true,timeout:15000});
+}
+function showNear(o){
+  db.collection("couriers").where("on","==",true).get().then(function(s){
+    var n=Date.now()/1000,a=s.docs.map(function(d){return d.data()}).filter(function(c){return c.phone&&c.at&&n-c.at.seconds<10800});
+    a.forEach(function(c){c.km=SPOS&&c.lat!=null?distKm(SPOS.lat,SPOS.lng,c.lat,c.lng):null});
+    a.sort(function(x,y){return x.km==null?(y.km==null?y.at.seconds-x.at.seconds:1):(y.km==null?-1:x.km-y.km)});
+    var price=o.ut==="shop"?DLV.shop:DLV.cust;
+    var msg="السلام عليكم، أنا "+me.name+" من تطبيق توكتوك كفر صقر. محتاج توصيل طلب"+(o.sn?" (المحل: "+o.sn+")":"")+": "+o.it+" — مكان التسليم: "+o.ad;
+    $("sl").innerHTML='<div class="card"><h2>🏍 أقرب أصحاب الموتوسيكلات</h2><p class="n">السعر الخاص ليك يبدأ من <b>'+price+' جنيه</b> حسب المسافة وحجم الطلب. كلّمهم واتفق على السعر.</p>'
+      +(a.length?a.map(function(c){var ph=esc(c.phone);
+        return'<div class="row"><b>'+esc(c.name)+'</b>'+(c.km!=null?' — حوالى '+(c.km<1?"أقل من 1 كم":c.km.toFixed(1)+" كم"):"")+'<br>📞 <a href="tel:'+ph+'">'+ph+'</a><br><a class="b s y" style="display:inline-block;text-decoration:none;text-align:center" href="tel:'+ph+'">📞 اتصل</a><a class="b s" style="display:inline-block;text-decoration:none;text-align:center;background:#2e9d4f" target="_blank" href="https://wa.me/20'+ph.slice(1)+'?text='+encodeURIComponent(msg)+'">واتساب</a></div>'}).join(""):'<p class="n">مفيش أصحاب موتوسيكلات متاحين دلوقتى. جرّب كمان شوية.</p>')
+      +'</div>';
+    serr("");
+  }).catch(function(){serr("تعذر تحميل أصحاب الموتوسيكلات (راجع قواعد Firestore)")});
+}
+function courierCard(){
+  if(me.vt!=="moto")return"";
+  return'<div class="card"><h2>📍 متاح لتوصيل طلبات المحلات</h2><p class="n">لو فعّلت، اسمك ورقمك وموقعك التقريبى (حوالى 100 متر) هيظهروا للزبائن وأصحاب المحلات القريبين منك عشان يتصلوا بيك. تقدر توقفها فى أى وقت.</p><p class="n" id="cst">…</p><div class="two"><button class="b" onclick="courierOn()">✅ فعّل / حدّث موقعى</button><button class="b r" onclick="courierOff()">⛔ إيقاف</button></div><p class="err" id="cerr2"></p></div>';
+}
+function courierOn(){
+  var e=$("cerr2");
+  if(!navigator.geolocation){e.textContent="الموبايل مش بيدعم تحديد الموقع";return}
+  e.textContent="جارى تحديد موقعك…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    var r=function(x){return Math.round(x*1000)/1000};
+    db.collection("couriers").doc(me.uid).set({uid:me.uid,name:me.name,phone:me.phone,lat:r(p.coords.latitude),lng:r(p.coords.longitude),on:true,at:ts()}).then(function(){e.textContent=""}).catch(function(){e.textContent="تعذر الحفظ (راجع قواعد Firestore)"});
+  },function(){e.textContent="اسمح للموقع من إعدادات المتصفح"},{enableHighAccuracy:true,timeout:15000});
+}
+function courierOff(){var e=$("cerr2");db.collection("couriers").doc(me.uid).delete().then(function(){e.textContent=""}).catch(function(){e.textContent="تعذر الإيقاف، حاول تانى"})}
 function riderScreen(){
-  show(pg("home",'<button class="b y" onclick="goto(\'book\')">📅 احجز مشوار لوقت تانى (قبلها بـ 24 ساعة)</button><div class="card"><h2>اطلب مشوار</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="pr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="sk"><option value="any">أى سواق (مدخن أو غير مدخن)</option><option value="no">🚭 سواق غير مدخن فقط</option></select><input id="nt" placeholder="ملاحظة للسواق (اختيارى)">'+WAITN+'<button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div>'+RIDER_TIPS)
-  +pg("book",bookCard())
+  show(pg("home",'<button class="b y" onclick="goto(\'dlv\')">📦 توصيل طلبات بالموتوسيكل (أسعار خاصة)</button><button class="b y" onclick="goto(\'book\')">📅 احجز مشوار لوقت تانى (قبلها بـ 24 ساعة)</button><div class="card"><h2>اطلب مشوار</h2>'+VSEL+'<p class="n" id="vi">'+VINFO.tuk+'</p><input id="pk" placeholder="مكانك (اكتب أو دوس موقعى)"><button class="b s y" onclick="locate()">📍 موقعى</button><input id="ds" placeholder="رايح فين؟"><input id="pr" type="tel" inputmode="numeric" placeholder="السعر اللى تقترحه بالجنيه (اختيارى)"><select id="sk"><option value="any">أى صاحب مركبة توك توك (مدخن أو غير مدخن)</option><option value="no">🚭 صاحب مركبة توك توك غير مدخن فقط</option></select><input id="nt" placeholder="ملاحظة لصاحب مركبة التوك توك (اختيارى)">'+WAITN+'<button class="b" onclick="request()">اطلب دلوقتى</button><p class="err" id="err"></p></div>'+RIDER_TIPS)
+  +pg("book",bookCard())+pg("dlv",dlvCard())+pg("shp",shopCard())
   +pg("trips",'<div class="card"><h2>رحلاتى</h2><div id="list"></div></div>')
   +pg("help",cmpBox())+pg("info",infoCard())
   +pg("me",meCard()));
-  pages([["home","🛺","اطلب"],["book","📅","حجز"],["trips","🧾","رحلاتى"],["help","📣","شكاوى"],["me","👤","حسابى"]]);
+  pages([["home","🛺","اطلب"],["book","📅","حجز"],["dlv","📦","توصيل"],["shp","🏪","محلات"],["trips","🧾","رحلاتى"],["help","📣","شكاوى"],["me","👤","حسابى"]]);
   subs.push(db.collection("trips").where("riderId","==",me.uid).onSnapshot(rtl=function(s){rts=s;
     var a=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return(y.createdAt?y.createdAt.seconds:9e9)-(x.createdAt?x.createdAt.seconds:9e9)}).slice(0,6);
     $("list").innerHTML=a.length?a.map(function(t){
-      return'<div class="row"><span class="tag">'+stTag(t)+'</span> '+(VT[t.vt]||VT.tuk)+'<br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)
+      return'<div class="row"><span class="tag">'+stTag(t)+'</span> '+(t.kind==="delivery"?"📦 توصيل طلب":(VT[t.vt]||VT.tuk))+'<br>من: '+esc(t.pickup)+'<br>إلى: '+esc(t.dest)+delInfo(t)
       +(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")
-      +(t.smk==="no"?'<br>🚭 طلبت سواق غير مدخن':"")+(t.sched?'<br>🗓 ميعاد الحجز: '+fmtT(t.sched):"")+bkInfo(t)+(t.status==="booked"?'<br><span class="n">لو هتلغى، الرجاء الإلغاء قبل الميعاد بساعة ونص على الأقل.</span>':"")+(noDrv(t)?noDrvBox(t):"")+(t.noShow?'<br>⚠️ اتلغت لعدم حضورك — غرامة '+esc(t.noShowFee||5)+' جنيه':"")+((t.status==="accepted"||t.status==="done")?'<br>'+tlHtml(t):"")+(t.stage==="arrived"&&t.status==="accepted"?'<br><span class="n">⏱ السواق وصل. أول 10 دقايق انتظار مجانًا، وبعدها رسوم انتظار من 5 جنيه.</span>':"")+(t.stage==="arrived"&&t.status==="accepted"?(t.arrOk?'<br>✅ أكدت وصول السواق':arrBox(t.id)):"")+(t.status==="done"?(t.rating?'<br>⭐ تقييمك: '+t.rating+'/5':rateBox(t.id)):"")
-      +(t.driverName?'<br>السواق: '+esc(t.driverName)+'<br>📞 كلّم السواق: <a href="tel:'+esc(t.driverPhone)+'">'+esc(t.driverPhone)+'</a>':"")
-      +(t.status==="accepted"?'<br>المركبة: '+esc(t.vehDesc||"")+'<br>كود المركبة: '+esc(t.vehCode||"-")+'<br>صاحب المركبة: '+esc(t.vehOwner||"-")+'<br>'+(t.drvSmk?"🚬 السواق مدخن":"🚭 السواق غير مدخن")+(t.riderOk?'<br>✅ وافقت على المركبة':'<br><span class="n">المركبة دى مناسبة للرحلة؟</span><br><button class="b s" onclick="vehOk(\''+t.id+'\',true)">مناسبة ✅</button><button class="b s r" onclick="vehOk(\''+t.id+'\',false)">مش مناسبة ❌</button>'):"")
-      +(t.status==="accepted"?'<br><button class="b s y" onclick="late(\''+t.id+'\')">⚠️ السواق اتأخر / مش جاى</button>':"")+((t.status==="booked"||t.status==="requested"||(t.status==="accepted"&&t.stage!=="started"))?'<br><button class="b s r" onclick="cancelTrip(\''+t.id+'\','+(t.sched||0)+')">إلغاء</button>':"")+'</div>';
+      +(t.smk==="no"?'<br>🚭 طلبت صاحب مركبة توك توك غير مدخن':"")+(t.sched?'<br>🗓 ميعاد الحجز: '+fmtT(t.sched):"")+bkInfo(t)+(t.status==="booked"?'<br><span class="n">لو هتلغى، الرجاء الإلغاء قبل الميعاد بساعة ونص على الأقل.</span>':"")+(noDrv(t)?noDrvBox(t):"")+(t.noShow?'<br>⚠️ اتلغت لعدم حضورك — غرامة '+esc(t.noShowFee||5)+' جنيه':"")+((t.status==="accepted"||t.status==="done")?'<br>'+tlHtml(t):"")+(t.stage==="arrived"&&t.status==="accepted"?'<br><span class="n">⏱ صاحب مركبة التوك توك وصل. أول 10 دقايق انتظار مجانًا، وبعدها رسوم انتظار من 5 جنيه.</span>':"")+(t.stage==="arrived"&&t.status==="accepted"?(t.arrOk?'<br>✅ أكدت وصول صاحب مركبة التوك توك':arrBox(t.id)):"")+(t.status==="done"?(t.rating?'<br>⭐ تقييمك: '+t.rating+'/5':rateBox(t.id)):"")
+      +(t.driverName?'<br>صاحب مركبة التوك توك: '+esc(t.driverName)+'<br>📞 كلّم صاحب مركبة التوك توك: <a href="tel:'+esc(t.driverPhone)+'">'+esc(t.driverPhone)+'</a>':"")
+      +(t.status==="accepted"?'<br>المركبة: '+esc(t.vehDesc||"")+'<br>كود المركبة: '+esc(t.vehCode||"-")+'<br>صاحب المركبة: '+esc(t.vehOwner||"-")+'<br>'+(t.drvSmk?"🚬 صاحب مركبة التوك توك مدخن":"🚭 صاحب مركبة التوك توك غير مدخن")+(t.riderOk?'<br>✅ وافقت على المركبة':'<br><span class="n">المركبة دى مناسبة للرحلة؟</span><br><button class="b s" onclick="vehOk(\''+t.id+'\',true)">مناسبة ✅</button><button class="b s r" onclick="vehOk(\''+t.id+'\',false)">مش مناسبة ❌</button>'):"")
+      +(t.status==="accepted"?'<br><button class="b s y" onclick="late(\''+t.id+'\')">⚠️ صاحب مركبة التوك توك اتأخر / مش جاى</button>':"")+((t.status==="booked"||t.status==="requested"||(t.status==="accepted"&&t.stage!=="started"))?'<br><button class="b s r" onclick="cancelTrip(\''+t.id+'\','+(t.sched||0)+')">إلغاء</button>':"")+'</div>';
     }).join(""):'<p class="n">لسه مفيش رحلات. اطلب أول رحلة.</p>';
     var nd=a.some(function(t){return(t.status==="accepted"&&t.stage==="arrived"&&!t.arrOk)||noDrv(t)}),tb2=$("t_trips");
     if(tb2)tb2.firstChild.textContent=nd?"🔴":"🧾";
@@ -377,29 +450,30 @@ var RULES=[
 "ألتزم بقواعد المرور والسرعات الآمنة. أنا المسؤول عن أى حادث أو ضرر بسبب إهمالى أو مخالفتى للقانون.",
 "أحترم كل الركاب وبالأخص السيدات والأطفال. ممنوع أى ألفاظ أو تحرش أو تهديد أو عنف أو ابتزاز. أى بلاغ بكده = حظر فورى وبلاغ للشرطة.",
 "لو الراكب طفل: أوصّله للمكان المتفق عليه بس، وأنزّله فى مكان آمن، وممنوع أنزله فى الطريق أو أغيّر وجهته.",
-"أكون صادق فى اختيار (مدخن / غير مدخن). ولو الراكب طلب سواق غير مدخن ممنوع أدخّن أثناء الرحلة.",
+"أكون صادق فى اختيار (مدخن / غير مدخن). ولو الراكب طلب صاحب مركبة توك توك غير مدخن ممنوع أدخّن أثناء الرحلة.",
 "ألتزم بالسعر اللى اتفقنا عليه قبل بداية الرحلة، وممنوع أطلب زيادة بعد الاتفاق أو أضغط على الراكب.",
 "رقم تليفون الراكب بيظهر لى عشان الرحلة بس. ممنوع أحفظه أو أشاركه أو أستخدمه فى أى غرض تانى (إزعاج، تسويق، تتبّع).",
 "لو حصل حادث أو إصابة: أتصرف فورًا (الإسعاف 123 / الشرطة 122)، وأبلّغ الإدارة، وممنوع أهرب من المكان.",
-"التطبيق وسيط تقنى بس بيربط السواق بالراكب. هو مش مالك المركبات ولا جهة نقل ولا طرف فى الأجرة، ومش مسؤول عن أى حادث أو إصابة أو ضرر أو فقدان أو مخالفة. المسؤولية على السواق وصاحب المركبة.",
+"فى توصيل الطلبات: أسلّم الطلب للمستلم المتفق عليه بس وبحالته، وممنوع أفتحه أو أستخدمه أو أتأخر بيه من غير سبب. لو الطلب مخالف للقانون أو خطر أرفض توصيله وأبلّغ الإدارة.",
+"التطبيق وسيط تقنى بس بيربط صاحب مركبة التوك توك بالراكب. هو مش مالك المركبات ولا جهة نقل ولا طرف فى الأجرة، ومش مسؤول عن أى حادث أو إصابة أو ضرر أو فقدان أو مخالفة. المسؤولية على صاحب مركبة التوك توك وصاحب المركبة.",
 "الإدارة من حقها توقف أو تحظر حسابى فى أى وقت لو خالفت القواعد أو وصلت شكوى جدية، وممكن تسلّم بياناتى للجهات الرسمية لو طلبتها بشكل قانونى."
 ];
 function rulesHtml(){return'<ol class="n" style="padding-right:20px;margin:0">'+RULES.map(function(x){return'<li style="margin-bottom:8px">'+x+'</li>'}).join("")+'</ol>'}
-function rulesCard(){return'<details class="card"><summary><b>📜 قواعد السواقين</b></summary><div style="margin-top:10px">'+rulesHtml()+'</div></details>'}
-var RULES_ENABLED=false; // غيّرها لـ true لإرجاع قواعد السواقين
+function rulesCard(){return'<details class="card"><summary><b>📜 قواعد أصحاب مركبات التوك توك</b></summary><div style="margin-top:10px">'+rulesHtml()+'</div></details>'}
+var RULES_ENABLED=false; // غيّرها لـ true لإرجاع قواعد أصحاب مركبات التوك توك
 function rulesScreen(){
-  show('<div class="card"><h2>📜 قواعد وتعهد السواقين</h2><p class="n">اقرا القواعد دى كويس لحد الآخر. لازم توافق عليها عشان تكمل.</p>'+rulesHtml()+'<label class="n" style="display:block;margin-top:12px"><input type="checkbox" id="rg" style="width:auto"> قرأت كل القواعد وفاهمها، وبتعهّد بالالتزام بيها، وأتحمّل المسؤولية الكاملة عن أى مخالفة منى.</label><button class="b" onclick="agreeRules()">أوافق وأكمل</button><p class="err" id="err"></p></div>');
+  show('<div class="card"><h2>📜 قواعد وتعهد أصحاب مركبات التوك توك</h2><p class="n">اقرا القواعد دى كويس لحد الآخر. لازم توافق عليها عشان تكمل.</p>'+rulesHtml()+'<label class="n" style="display:block;margin-top:12px"><input type="checkbox" id="rg" style="width:auto"> قرأت كل القواعد وفاهمها، وبتعهّد بالالتزام بيها، وأتحمّل المسؤولية الكاملة عن أى مخالفة منى.</label><button class="b" onclick="agreeRules()">أوافق وأكمل</button><p class="err" id="err"></p></div>');
 }
 function agreeRules(){
   if(!$("rg").checked)return err("لازم تعلّم على مربع الموافقة");
   db.collection("users").doc(me.uid).update({rulesVer:RV,rulesAt:ts()}).then(function(){location.reload()}).catch(function(){err("تعذر الحفظ، حاول تانى")});
 }
-var RIDER_TIPS='<div class="card"><h2>📌 تعليمات للراكب</h2><ul class="n" style="padding-right:18px;margin:0"><li>بعد ما سواق يقبل طلبك هيظهر لك اسمه ورقم تليفونه وبيانات مركبته فى صفحة «رحلاتى»، كلّمه من هناك.</li><li>راجع المركبة (الكود واسم صاحبها) قبل ما تركب. لو مش مناسبة دوس «مش مناسبة» وطلبك هيرجع لسواقين تانيين.</li><li>لو السواق اتأخر أو رفض ييجى بعد ما قبل الرحلة، دوس «⚠️ السواق اتأخر / مش جاى» فى الرحلة، والإدارة هتراجع الشكوى وممكن تحظر السواق.</li><li>اتفق على السعر مع السواق قبل ما تركب. الأجرة بتتحاسب معاه مباشرة، والتطبيق مش طرف فيها.</li><li>رسوم الانتظار: أول 10 دقايق مجانًا، وبعدها بتبدأ من 5 جنيه وبتتحاسب مع السواق.</li><li>بعد الرحلة قيّم السواق من صفحة «رحلاتى».</li><li>الأطفال يفضّل يركبوا مع شخص كبير.</li><li>فى الطوارئ: الشرطة 122 — الإسعاف 123.</li></ul></div>';
+var RIDER_TIPS='<div class="card"><h2>📌 تعليمات للراكب</h2><ul class="n" style="padding-right:18px;margin:0"><li>بعد ما صاحب مركبة توك توك يقبل طلبك هيظهر لك اسمه ورقم تليفونه وبيانات مركبته فى صفحة «رحلاتى»، كلّمه من هناك.</li><li>راجع المركبة (الكود واسم صاحبها) قبل ما تركب. لو مش مناسبة دوس «مش مناسبة» وطلبك هيرجع لأصحاب مركبات توك توك تانيين.</li><li>لو صاحب مركبة التوك توك اتأخر أو رفض ييجى بعد ما قبل الرحلة، دوس «⚠️ صاحب مركبة التوك توك اتأخر / مش جاى» فى الرحلة، والإدارة هتراجع الشكوى وممكن تحظر صاحب مركبة التوك توك.</li><li>اتفق على السعر مع صاحب مركبة التوك توك قبل ما تركب. الأجرة بتتحاسب معاه مباشرة، والتطبيق مش طرف فيها.</li><li>رسوم الانتظار: أول 10 دقايق مجانًا، وبعدها بتبدأ من 5 جنيه وبتتحاسب مع صاحب مركبة التوك توك.</li><li>بعد الرحلة قيّم صاحب مركبة التوك توك من صفحة «رحلاتى».</li><li>الأطفال يفضّل يركبوا مع شخص كبير.</li><li>فى الطوارئ: الشرطة 122 — الإسعاف 123.</li></ul></div>';
 function late(id){
-  if(!confirm("تبعت شكوى للإدارة إن السواق اتأخر أو رفض الرحلة؟"))return;
+  if(!confirm("تبعت شكوى للإدارة إن صاحب مركبة التوك توك اتأخر أو رفض الرحلة؟"))return;
   db.collection("trips").doc(id).get().then(function(d){
     var t=d.data();
-    return db.collection("complaints").add({uid:me.uid,name:me.name,phone:me.phone,role:"rider",kind:"late",tripId:id,driverId:t.driverId||"",driverName:t.driverName||"",driverPhone:t.driverPhone||"",text:"السواق اتأخر أو رفض تنفيذ الرحلة (من: "+t.pickup+" — إلى: "+t.dest+")",createdAt:ts()});
+    return db.collection("complaints").add({uid:me.uid,name:me.name,phone:me.phone,role:"rider",kind:"late",tripId:id,driverId:t.driverId||"",driverName:t.driverName||"",driverPhone:t.driverPhone||"",text:"صاحب مركبة التوك توك اتأخر أو رفض تنفيذ الرحلة (من: "+t.pickup+" — إلى: "+t.dest+")",createdAt:ts()});
   }).then(function(){alert("تم إرسال شكواك للإدارة")}).catch(function(){alert("تعذر إرسال الشكوى، حاول تانى")});
 }
 function vehScreen(){
@@ -417,12 +491,12 @@ function saveVeh(){
 }
 
 function driverScreen(){
-  if(me.status==="banned")return show('<div class="card"><h2>⛔ حسابك محظور</h2><p class="n">حسابك اتحظر بسبب مخالفة قواعد السواقين. للاعتراض اتواصل مع الإدارة.</p></div>');
+  if(me.status==="banned")return show('<div class="card"><h2>⛔ حسابك محظور</h2><p class="n">حسابك اتحظر بسبب مخالفة قواعد أصحاب مركبات التوك توك. للاعتراض اتواصل مع الإدارة.</p></div>');
   if(RULES_ENABLED&&me.status!=="rejected"&&me.rulesVer!==RV)return rulesScreen();
-  if(me.status==="pending")return show('<div class="card"><h2>طلبك قيد المراجعة</h2><p class="n">الإدارة هتراجع بياناتك وتفعّل حسابك. افتح التطبيق تانى بعد التفعيل. الفترة دلوقتى تجريبية لاختيار السواقين بعناية، وبدء العمل الرسمى 12 ديسمبر 2026.</p></div>');
+  if(me.status==="pending")return show('<div class="card"><h2>طلبك قيد المراجعة</h2><p class="n">الإدارة هتراجع بياناتك وتفعّل حسابك. افتح التطبيق تانى بعد التفعيل. الفترة دلوقتى تجريبية لاختيار أصحاب مركبات التوك توك بعناية، وبدء العمل الرسمى 12 ديسمبر 2026.</p></div>');
   if(me.status==="rejected")return show('<div class="card"><h2>تعذر تفعيل الحساب</h2><p class="n">اتواصل مع الإدارة لمعرفة السبب.</p></div>');
   if(!me.vt||!me.vehCode||!me.vehOwner||me.smoker===undefined)return vehScreen();
-  show(pg("reqs",'<div class="card"><h2>🗓 حجوزات مشاوير (بتظهر قبل ميعادها بساعة)</h2><div id="bk"></div></div><div class="card"><h2>طلبات جديدة ('+VT[me.vt]+')</h2><div id="list"></div><p class="err" id="err"></p></div>')
+  show(pg("reqs",courierCard()+'<div class="card"><h2>🗓 حجوزات مشاوير (بتظهر قبل ميعادها بساعة)</h2><div id="bk"></div></div><div class="card"><h2>طلبات جديدة ('+VT[me.vt]+')</h2><div id="list"></div><p class="err" id="err"></p></div>')
   +pg("mine",'<div class="card"><h2>رحلتى الحالية</h2><div id="mine"><p class="n">مفيش رحلة حالياً.</p></div></div>')
   +pg("help",cmpBox())+pg("info",infoCard())
   +pg("me",meCard('<div class="card"><h2>🛺 مركبتى</h2><div class="row">النوع: '+VT[me.vt]+'<br>صاحب المركبة: '+esc(me.vehOwner)+'<br>الكود: '+esc(me.vehCode)+'<br>الوصف: '+esc(me.vehDesc)+'<br>'+(me.smoker?"🚬 مدخن":"🚭 غير مدخن")+'</div></div><div class="card"><h2>💰 حساب التطبيق</h2><p class="n" id="fee">…</p><p class="n" id="avg"></p><p class="n">بيتخصم 1 جنيه من كل رحلة منتهية نظير خدمات التطبيق.</p></div>'+rulesCard())));
@@ -432,7 +506,7 @@ function driverScreen(){
     $("mine").innerHTML=s.empty?'<p class="n">مفيش رحلة حالياً.</p>':s.docs.map(function(d){var t=d.data(),g=t.stage||"",i=d.id;
       return'<div class="row"><b>مراحل الرحلة</b>'+tlHtml(t)
       +'<div class="st">'+(g==="started"?"الحالة: الرحلة جارية — اتجه للوجهة واضغط إنهاء الرحلة عند الوصول.":g==="arrived"?(t.arrOk?"الحالة: الراكب أكد وصولك ✅ — اضغط بدء الرحلة لما يركب.":"الحالة: فى انتظار الراكب يأكد وصولك (نعم) — بعدها بيتفعل بدء الرحلة."):(t.arrNo?"⚠️ الراكب بلّغ إنك لسه ماوصلتش. اضغط وصلت لما توصل فعلًا. ":"")+"الحالة: فى الطريق لنقطة الانطلاق — اتجه للراكب واضغط وصلت.")+'</div>'
-      +(t.sched?'🗓 ميعاد الحجز: <b>'+fmtT(t.sched)+'</b><br>':"")+'الراكب: '+esc(t.riderName)+'<br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+bkInfo(t)+(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")
+      +(t.sched?'🗓 ميعاد الحجز: <b>'+fmtT(t.sched)+'</b><br>':"")+'الراكب: '+esc(t.riderName)+'<br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+bkInfo(t)+delInfo(t)+delRecv(t)+(t.offer?'<br>السعر المقترح: '+esc(t.offer)+' جنيه':"")+(t.note?'<br>ملاحظة: '+esc(t.note):"")
       +'<br>'+(t.riderOk?'✅ الراكب وافق على المركبة':'⏳ فى انتظار موافقة الراكب على المركبة')+'<br><span class="n">📞 الراكب هيتواصل معاك على رقمك. التزم بالرحلة: رفضها بعد القبول يعرضك للحظر.</span>'
       +'<div class="st"><b>إجراءات الرحلة (سريعة)</b><div class="ab" style="margin-top:8px"><button class="b" '+(g?"disabled":"")+' onclick="stg(\''+i+'\',\'arrived\')">وصلت لمكان الراكب</button><button class="b y" '+(g==="arrived"&&t.arrOk?"":"disabled")+' onclick="stg(\''+i+'\',\'started\')">بدء الرحلة</button><button class="b r" id="ns" disabled onclick="noShow(\''+i+'\')">الراكب لم يحضر</button><button class="b" style="background:#2e9d4f" '+(g==="started"?"":"disabled")+' onclick="setTrip(\''+i+'\',\'done\')">إنهاء الرحلة</button></div></div>'
       +(g==="arrived"?'<div class="st" id="wt"'+(t.arrOk?' data-ok="1"':"")+' data-t="'+(t.arrivedAt?t.arrivedAt.seconds:Math.floor(Date.now()/1000))+'">⏱ مهلة انتظار الراكب (10 دقايق)</div><p class="n">لو الراكب لم يحضر بعد المهلة، دوس الراكب لم يحضر وهيتسجل عليه غرامة 5 جنيه.</p>':"")
@@ -442,8 +516,9 @@ function driverScreen(){
   subs.push(db.collection("trips").where("status","==","requested").onSnapshot(function(s){
     var a=s.docs.filter(function(d){var t=d.data();return(t.vt||"tuk")===me.vt&&(t.rejectedBy||[]).indexOf(me.uid)<0&&(t.smk!=="no"||!me.smoker)});
     $("list").innerHTML=!a.length?'<p class="n">مفيش طلبات دلوقتى. الصفحة بتتحدث لوحدها.</p>':a.map(function(d){var t=d.data();
-      return'<div class="row">الراكب: '+esc(t.riderName)+' — 📞 <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+(t.offer?'<br>السعر المقترح من الراكب: <b>'+esc(t.offer)+' جنيه</b>':"")+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الرحلة</button></div>'}).join("");
+      return'<div class="row">'+(t.kind==="delivery"?'<span class="tag">📦 توصيل طلب</span> ':"")+'الراكب: '+esc(t.riderName)+' — 📞 <a href="tel:'+esc(t.riderPhone)+'">'+esc(t.riderPhone)+'</a><br>من: '+esc(t.pickup)+map(t)+'<br>إلى: '+esc(t.dest)+delInfo(t)+(t.offer?'<br>السعر المقترح من الراكب: <b>'+esc(t.offer)+' جنيه</b>':"")+'<br><button class="b s y" onclick="accept(\''+d.id+'\')">اقبل الرحلة</button></div>'}).join("");
   }));
+  if(me.vt==="moto")subs.push(db.collection("couriers").doc(me.uid).onSnapshot(function(d){var e=$("cst");if(!e)return;var c=d.exists?d.data():null;e.textContent=c&&c.on?(c.at&&Date.now()/1000-c.at.seconds>10800?"⚠️ مفعّل لكن موقعك قديم، دوس حدّث موقعى":"✅ مفعّل — بتظهر للزبائن القريبين"):"⛔ غير مفعّل"},function(){}));
   subs.push(db.collection("trips").where("status","==","booked").onSnapshot(function(s){bks=s.docs;drawBk()}));
   clearInterval(tb);tb=setInterval(drawBk,60000);subs.push(function(){clearInterval(tb)});
   subs.push(db.collection("trips").where("driverId","==",me.uid).where("status","==","done").onSnapshot(function(s){
@@ -461,25 +536,25 @@ function accept(id){
 }
 
 function adminScreen(){
-  show(pg("drv",'<div class="card"><h2>سواقين فى انتظار الموافقة</h2><div id="list"></div></div><div class="card"><h2>كل السواقين</h2><div id="ad"><p class="n">…</p></div></div>')
+  show(pg("drv",'<div class="card"><h2>أصحاب مركبات توك توك فى انتظار الموافقة</h2><div id="list"></div></div><div class="card"><h2>كل أصحاب مركبات التوك توك</h2><div id="ad"><p class="n">…</p></div></div>')
   +pg("cmp",'<div class="card"><h2>📣 الشكاوى</h2><div id="cl"><p class="n">…</p></div></div>')
   +pg("fee",'<div class="card"><h2>💰 مستحقات التطبيق</h2><div id="fl"><p class="n">…</p></div></div>')
   +pg("me",meCard()));
-  pages([["drv","👥","السواقين"],["cmp","📣","الشكاوى"],["fee","💰","المستحقات"],["me","👤","حسابى"]]);
+  pages([["drv","👥","أصحاب مركبات التوك توك"],["cmp","📣","الشكاوى"],["fee","💰","المستحقات"],["me","👤","حسابى"]]);
   subs.push(db.collection("users").where("role","==","driver").where("status","==","pending").onSnapshot(function(s){
     $("list").innerHTML=s.empty?'<p class="n">مفيش طلبات جديدة.</p>':s.docs.map(function(d){var u=d.data();
-      return'<div class="row">'+esc(u.name)+'<br>موبايل: '+esc(u.phone)+'<br>الرقم القومي: '+esc(u.nid)+'<br>السن: '+esc(u.age||"?")+' سنة<br>الصورة الشخصية للسائق:<br>'+personalPhotoImg(u.personalPhoto)
+      return'<div class="row">'+esc(u.name)+'<br>موبايل: '+esc(u.phone)+'<br>الرقم القومي: '+esc(u.nid)+'<br>السن: '+esc(u.age||"?")+' سنة<br>الصورة الشخصية لصاحب مركبة التوك توك:<br>'+personalPhotoImg(u.personalPhoto)
       +'<br><button class="b s" onclick="setUser(\''+d.id+'\',\'approved\')">موافقة</button><button class="b s r" onclick="setUser(\''+d.id+'\',\'rejected\')">رفض</button></div>'}).join("");
   }));
   subs.push(db.collection("users").where("role","==","driver").onSnapshot(function(s){
     var a=s.docs.filter(function(d){var st=d.data().status;return st==="approved"||st==="banned"});
     $("ad").innerHTML=a.length?a.map(function(d){var u=d.data(),b=u.status==="banned";
       return'<div class="row"><span class="tag">'+(b?"⛔ محظور":"✅ شغال")+'</span> '+esc(u.name)+' — '+esc(u.phone)+(u.vehCode?'<br>مركبة: '+esc(u.vehCode):"")
-      +'<br><button class="b s'+(b?"":" r")+'" onclick="banUser(\''+d.id+'\','+(b?"false":"true")+')">'+(b?"إلغاء الحظر":"حظر")+'</button></div>'}).join(""):'<p class="n">مفيش سواقين مقبولين لسه.</p>';
-  },function(){$("ad").innerHTML='<p class="err">تعذر تحميل السواقين</p>'}));
+      +'<br><button class="b s'+(b?"":" r")+'" onclick="banUser(\''+d.id+'\','+(b?"false":"true")+')">'+(b?"إلغاء الحظر":"حظر")+'</button></div>'}).join(""):'<p class="n">مفيش أصحاب مركبات توك توك مقبولين لسه.</p>';
+  },function(){$("ad").innerHTML='<p class="err">تعذر تحميل أصحاب مركبات التوك توك</p>'}));
   subs.push(db.collection("complaints").onSnapshot(function(s){
     var a=s.docs.map(function(d){return d.data()}).sort(function(x,y){return(y.createdAt?y.createdAt.seconds:9e9)-(x.createdAt?x.createdAt.seconds:9e9)}).slice(0,30);
-    $("cl").innerHTML=a.length?a.map(function(c){return'<div class="row"><span class="tag">'+(c.role==="driver"?"سواق":"راكب")+'</span> '+esc(c.name)+' — <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a><br>'+esc(c.text)+(c.driverId?'<br>السواق: '+esc(c.driverName)+' — <a href="tel:'+esc(c.driverPhone)+'">'+esc(c.driverPhone)+'</a><br><button class="b s r" onclick="banUser(\''+esc(c.driverId)+'\',true)">حظر السواق</button>':"")+'</div>'}).join(""):'<p class="n">مفيش شكاوى.</p>';
+    $("cl").innerHTML=a.length?a.map(function(c){return'<div class="row"><span class="tag">'+(c.role==="driver"?"صاحب مركبة توك توك":"راكب")+'</span> '+esc(c.name)+' — <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a><br>'+esc(c.text)+(c.driverId?'<br>صاحب مركبة التوك توك: '+esc(c.driverName)+' — <a href="tel:'+esc(c.driverPhone)+'">'+esc(c.driverPhone)+'</a><br><button class="b s r" onclick="banUser(\''+esc(c.driverId)+'\',true)">حظر صاحب مركبة التوك توك</button>':"")+'</div>'}).join(""):'<p class="n">مفيش شكاوى.</p>';
   },function(){$("cl").innerHTML='<p class="err">تعذر تحميل الشكاوى (راجع قواعد Firestore)</p>'}));
   subs.push(db.collection("trips").where("status","==","done").onSnapshot(function(s){
     var m={};s.docs.forEach(function(d){var t=d.data(),k=t.driverId;if(!k)return;m[k]=m[k]||{n:t.driverName,p:t.driverPhone,c:0,rs:0,rn:0};m[k].c++;if(t.rating){m[k].rs+=t.rating;m[k].rn++}});
@@ -489,7 +564,7 @@ function adminScreen(){
 }
 function setUser(id,s){db.collection("users").doc(id).update({status:s})}
 function banUser(id,ban){
-  if(!confirm(ban?"تحظر السواق ده من التطبيق؟":"تلغى الحظر عن السواق ده؟"))return;
+  if(!confirm(ban?"تحظر صاحب مركبة التوك توك ده من التطبيق؟":"تلغى الحظر عن صاحب مركبة التوك توك ده؟"))return;
   db.collection("users").doc(id).update({status:ban?"banned":"approved"});
 }
 </script>
